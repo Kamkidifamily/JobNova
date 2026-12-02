@@ -218,3 +218,12 @@ if _kn_os.environ.get("RENDER") or _kn_os.environ.get("KN_PRODUCTION"):
     LOGGING = {"version": 1, "disable_existing_loggers": False,
                "handlers": {"console": {"class": "logging.StreamHandler"}},
                "root": {"handlers": ["console"], "level": "WARNING"}}
+
+# --- KaziNova Brevo email (HTTPS; works on Render free where SMTP is blocked) ---
+import os as _kn_os2
+if _kn_os2.environ.get("BREVO_API_KEY"):
+    KN_REAL_EMAIL_BACKEND = "kn_mail.BrevoBackend"
+    DEFAULT_FROM_EMAIL = _kn_os2.environ.get("DEFAULT_FROM_EMAIL", globals().get("DEFAULT_FROM_EMAIL", "KaziNova <mkidimwangi@gmail.com>"))
+    SERVER_EMAIL = DEFAULT_FROM_EMAIL
+    if "staffdesk" not in [a.split(".")[0] for a in INSTALLED_APPS]:
+        EMAIL_BACKEND = "kn_mail.BrevoBackend"
