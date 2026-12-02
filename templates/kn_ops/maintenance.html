@@ -1,0 +1,21 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="ocean-sunset"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="refresh" content="120">
+<title>Back soon - KaziNova</title>
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;background:#0b2545;color:#f1f6fb;padding:1.5rem;text-align:center}
+.box{max-width:460px}
+.gear{width:72px;height:72px;margin:0 auto 1.25rem;color:#ffb347;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.gear{animation:none}}
+h1{font-size:clamp(1.6rem,6vw,2.2rem);margin:0 0 .6rem}
+p{color:#c7d6e4;line-height:1.6;margin:0 0 1.2rem}
+a{color:#ffb347;font-weight:700}
+</style></head>
+<body><div class="box">
+<svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+<h1>We'll be right back</h1>
+<p>{{ s.maintenance_message }}</p>
+<p><a href="/status/">Check status</a></p>
+</div></body></html>

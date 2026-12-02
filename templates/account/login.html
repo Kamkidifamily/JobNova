@@ -1,0 +1,45 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="ocean-sunset">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in - KaziNova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&family=Libre+Franklin:wght@400;500;600;700&family=DM+Serif+Display&family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap">
+<link rel="stylesheet" href="{% static 'kazinova/ui.css' %}">
+<link rel="stylesheet" href="{% static 'kazinova/ui-step1.css' %}">
+<link rel="stylesheet" href="{% static 'kazinova/ui-step2.css' %}">
+<script src="{% static 'kazinova/theme.js' %}"></script>
+<script src="{% static 'kazinova/contrast.js' %}" defer></script>
+<script src="{% static 'kazinova/nav.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'kazinova/ui-dates.css' %}">
+<script src="{% static 'kazinova/dates.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'kazinova/responsive.css' %}">
+<script src="{% static 'kazinova/responsive.js' %}" defer></script>
+</head>
+<body class="kn-bare">
+<header class="kn-topbar"><a class="kn-logo" href="/"><span class="kn-logo-mark"></span>KaziNova</a></header>
+<main class="kn-auth">
+  <div class="kn-auth-card">
+    <h1>Welcome back</h1>
+    <p class="kn-sub">Sign in to your job hunt</p>
+    {% include "kazinova/_social.html" %}
+    <form method="post" action="{% url 'account_login' %}" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="kn-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}{% if field.name != "remember" %}
+        <div class="kn-field">{{ field.label_tag }}{{ field }}{% if field.errors %}<div class="kn-errors">{{ field.errors }}</div>{% endif %}</div>
+      {% endif %}{% endfor %}
+      <div class="kn-row">
+        {% if form.remember %}<label>{{ form.remember }} Remember me</label>{% else %}<span></span>{% endif %}
+        <a href="{% url 'account_reset_password' %}">Forgot password?</a>
+      </div>
+      {% if redirect_field %}{{ redirect_field }}{% elif redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+      <button class="btn kn-submit" type="submit">Sign in</button>
+    </form>
+    <p class="kn-switch">New here? <a href="{% url 'account_signup' %}">Create an account</a></p>
+  </div>
+</main>
+</body>
+</html>

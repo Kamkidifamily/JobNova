@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ m.subject }}{% endblock %}
+{% block content %}
+<div style="max-width:820px;margin:0 auto">
+<p><a href="{% url 'staffdesk:outbox' %}">&larr; Back to outbox</a></p>
+<div class="card">
+  <h1 style="font-size:1.35rem">{{ m.subject }}</h1>
+  <p class="muted">To {{ m.to }} - {{ m.created|date:"j M Y H:i" }} -
+    {% if m.delivered %}<span class="badge badge-success">Delivered</span>{% else %}<span class="badge badge-warning">Not delivered</span>{% endif %}</p>
+  {% if m.error %}<div class="alert alert-warning">Delivery error: {{ m.error }}</div>{% endif %}
+  {% for link in m.links %}<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0">
+    <input id="l{{ forloop.counter }}" readonly value="{{ link }}" style="flex:1 1 260px;font-family:Consolas,monospace">
+    <button class="btn" type="button" onclick="var i=document.getElementById('l{{ forloop.counter }}');i.select();navigator.clipboard&&navigator.clipboard.writeText(i.value);this.textContent='Copied'">Copy link</button></div>{% endfor %}
+  <pre style="white-space:pre-wrap;margin-top:1rem">{{ m.body }}</pre>
+</div></div>
+{% endblock %}

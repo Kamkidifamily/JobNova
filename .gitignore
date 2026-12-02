@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+db.sqlite3
+media/
+staticfiles/
+*.env
+db.sqlite3-journal
+venv/
+*.pyc
+_backup_*/
+_before_*/
+kn_check.py
+kn_google_check.py
+kazinova-data.json
+*.log

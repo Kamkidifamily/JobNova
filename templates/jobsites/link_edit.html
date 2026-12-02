@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Edit job link{% endblock %}
+{% block content %}
+<div style="max-width:720px;margin:0 auto">
+  <p><a href="{% url 'jobsites:index' %}?tab=links">&larr; Back to job links</a></p>
+  <div class="card">
+    <h1 style="font-size:1.5rem">Edit job link</h1>
+    <form method="post">{% csrf_token %}
+      {% for f in form %}
+        <div class="form-group"><label for="{{ f.id_for_label }}">{% if f.name == 'new_category' %}Or create a new category{% else %}{{ f.label }}{% endif %}</label>{{ f }}
+        {% if f.errors %}<div class="errorlist">{{ f.errors }}</div>{% endif %}</div>
+      {% endfor %}
+      <div class="actions"><button class="btn" type="submit">Save changes</button>
+        <a class="btn btn-secondary" href="{% url 'jobsites:index' %}?tab=links">Cancel</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

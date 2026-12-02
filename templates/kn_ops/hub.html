@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Control centre{% endblock %}
+{% block content %}
+<style>
+.kn-cc .kn-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.8rem;margin:0 0 1.4rem}
+.kn-cc .kn-k a{text-decoration:none!important;color:var(--text)!important;display:block}
+.kn-cc .stat .value{font-size:1.75rem}
+.kn-cc .kn-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:1.1rem;margin-bottom:1.1rem}
+.kn-cc .card h2{font-size:1.08rem;margin:0 0 .85rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.kn-cc .kn-switch{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.9rem 1rem;border-radius:12px;background:var(--surface-2);margin-bottom:.8rem}
+.kn-cc .kn-on{color:#fff;background:#d9480f;border-radius:999px;padding:.15rem .6rem;font-size:.75rem;font-weight:800}
+.kn-cc .kn-off{border-radius:999px;padding:.15rem .6rem;font-size:.75rem;font-weight:800;background:color-mix(in srgb,var(--success) 18%,var(--surface));color:color-mix(in srgb,var(--success) 75%,var(--text))}
+.kn-cc form.inline{display:flex;gap:.5rem;flex-wrap:wrap;margin:0}
+.kn-cc form.inline input,.kn-cc form.inline select{flex:1 1 200px;width:auto!important}
+.kn-cc .kn-chart{display:flex;align-items:flex-end;gap:3px;height:140px;padding:.5rem 0 0;border-bottom:1px solid var(--border)}
+.kn-cc .kn-chart span{flex:1;background:linear-gradient(180deg,var(--primary),color-mix(in srgb,var(--primary) 45%,transparent));border-radius:4px 4px 0 0;min-width:3px}
+.kn-cc .kn-chart-x{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:.3rem}
+.kn-cc ul.kn-h{list-style:none;padding:0;margin:0;display:grid;gap:.55rem}
+.kn-cc ul.kn-h li{display:flex;gap:.6rem;align-items:flex-start;max-width:none}
+.kn-cc .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:900;flex:none;color:#fff}
+.kn-cc .ic.ok{background:#2b8a57}.kn-cc .ic.no{background:#d98a00}
+.kn-cc ul.kn-h small{display:block;color:var(--muted)}
+.kn-cc ul.kn-ev{list-style:none;padding:0;margin:0}
+.kn-cc ul.kn-ev li{padding:.55rem 0;border-bottom:1px solid var(--border);font-size:.88rem;max-width:none}
+.kn-cc ul.kn-ev li:last-child{border-bottom:0}
+.kn-cc ul.kn-ev small{color:var(--muted);display:block}
+.kn-cc details pre{max-height:240px;overflow:auto;font-size:.75rem}
+.kn-cc .kn-links{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.4rem}
+</style>
+<div class="kn-cc">
+  <div class="page-header"><div><p class="eyebrow">Admin</p><h1>Control centre</h1>
+    <p class="lead">Live numbers, site switches and health for KaziNova. Only admins can see this page.</p></div></div>
+
+  <div class="kn-links">
+    {% if has_staffdesk %}<a class="btn btn-secondary" href="/staff/users/">Users</a><a class="btn btn-secondary" href="/staff/outbox/">Email outbox</a>{% endif %}
+    {% if has_jobsites %}<a class="btn btn-secondary" href="/job-sites/?tab=sites">Job sites</a>{% endif %}
+    <a class="btn btn-secondary" href="{% url 'admin:index' %}">Database admin</a>
+    <a class="btn btn-secondary" href="{% url 'kn_ops:status' %}" target="_blank" rel="noopener">Public status page</a>
+  </div>
+
+  <div class="kn-k">
+    {% for label, value, link in stats %}
+      {% if link %}<a href="{{ link }}">{% endif %}<div class="stat"><span class="value">{{ value }}</span><span class="label">{{ label }}</span></div>{% if link %}</a>{% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="kn-g">
+    <section class="card">
+      <h2>Site switches</h2>
+      <div class="kn-switch">
+        <div><strong>Maintenance mode</strong> {% if s.maintenance %}<span class="kn-on">ON</span>{% else %}<span class="kn-off">OFF</span>{% endif %}
+          <div class="muted" style="font-size:.84rem">Visitors see a "we'll be right back" page. Admins can still use the site.</div></div>
+        <form method="post" action="{% url 'kn_ops:maintenance' %}" class="inline">{% csrf_token %}
+          {% if s.maintenance %}<input type="hidden" name="on" value="0"><button class="btn btn-success" type="submit">Turn off</button>
+          {% else %}<input type="hidden" name="on" value="1"><input name="message" maxlength="300" placeholder="{{ s.maintenance_message }}" aria-label="Maintenance message">
+            <button class="btn btn-danger" type="submit" onclick="return confirm('Put the site into maintenance mode for all visitors?')">Turn on</button>{% endif %}
+        </form>
+      </div>
+      <div class="kn-switch" style="display:block">
+        <strong>Announcement banner</strong>
+        <div class="muted" style="font-size:.84rem;margin-bottom:.6rem">{% if s.announcement %}Showing now: "{{ s.announcement }}"{% else %}Shown at the top of every page for all users.{% endif %}</div>
+        <form method="post" action="{% url 'kn_ops:announce' %}" class="inline">{% csrf_token %}
+          <input name="text" maxlength="300" value="{{ s.announcement }}" placeholder="e.g. New: add your own job sources" aria-label="Announcement">
+          <select name="level" aria-label="Style">{% for v, l in levels %}<option value="{{ v }}" {% if s.announcement_level == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+          <button class="btn" type="submit">Publish</button>
+          {% if s.announcement %}<button class="btn btn-ghost" type="submit" name="clear" value="1">Remove</button>{% endif %}
+        </form>
+      </div>
+      {% if s.updated_by %}<small class="muted">Last changed by {{ s.updated_by }}, {{ s.updated_at|timesince }} ago</small>{% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Site health</h2>
+      <ul class="kn-h">{% for ok, title, advice in health %}
+        <li><span class="ic {% if ok %}ok{% else %}no{% endif %}">{% if ok %}&#10003;{% else %}!{% endif %}</span>
+          <div><strong>{{ title }}</strong>{% if not ok %}<small>{{ advice }}</small>{% endif %}</div></li>{% endfor %}</ul>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:1.1rem">
+    <h2>Sign-ups, last 30 days</h2>
+    <div class="kn-chart" role="img" aria-label="Daily sign-ups for the last 30 days">
+      {% for c in chart %}<span style="height:{{ c.h }}%" title="{{ c.d|date:'j M' }}: {{ c.n }}"></span>{% endfor %}</div>
+    <div class="kn-chart-x"><span>{{ chart.0.d|date:"j M" }}</span><span>Today</span></div>
+  </section>
+
+  <div class="kn-g">
+    <section class="card" id="errors">
+      <h2>Recent errors {% if errors %}<form method="post" action="{% url 'kn_ops:clear_errors' %}" class="inline">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Clear</button></form>{% endif %}</h2>
+      <ul class="kn-ev">{% for e in errors %}<li><strong>{{ e.message|truncatechars:120 }}</strong>
+        <small>{{ e.created|timesince }} ago - {{ e.path|default:"-" }}{% if e.user %} - {{ e.user }}{% endif %}</small>
+        {% if e.detail %}<details><summary>Details</summary><pre>{{ e.detail }}</pre></details>{% endif %}</li>
+      {% empty %}<li class="muted">No errors recorded. &#127881;</li>{% endfor %}</ul>
+    </section>
+    <section class="card" id="security">
+      <h2>Security log</h2>
+      <ul class="kn-ev">{% for e in security %}<li>{{ e.message }}<small>{{ e.created|timesince }} ago{% if e.ip %} - IP {{ e.ip }}{% endif %}</small></li>
+      {% empty %}<li class="muted">Nothing yet. Admin sign-ins and failed sign-ins appear here.</li>{% endfor %}</ul>
+    </section>
+  </div>
+
+  <div class="kn-g">
+    <section class="card">
+      <h2>Newest users</h2>
+      <ul class="kn-ev">{% for u in newest %}<li><strong>{{ u.get_full_name|default:u.get_username }}</strong><small>{{ u.email|default:"no email" }} - joined {{ u.date_joined|timesince }} ago</small></li>
+      {% empty %}<li class="muted">No users yet.</li>{% endfor %}</ul>
+    </section>
+    <section class="card">
+      <h2>Admin activity</h2>
+      <ul class="kn-ev">{% for e in ops_log %}<li>{{ e.message }}<small>{{ e.user|default:"system" }} - {{ e.created|timesince }} ago</small></li>{% endfor %}
+        {% for l in admin_log %}<li>{{ l.get_action_flag_display|default:"Changed" }} {{ l.content_type.name|default:"" }}: {{ l.object_repr|truncatechars:60 }}<small>{{ l.user.get_username }} - {{ l.action_time|timesince }} ago (database admin)</small></li>{% endfor %}
+        {% if not ops_log and not admin_log %}<li class="muted">No admin actions yet.</li>{% endif %}</ul>
+    </section>
+  </div>
+
+  {% if failing %}<section class="card">
+    <h2>Job sites that failed their last check</h2>
+    <ul class="kn-ev">{% for f in failing %}<li><strong>{{ f.name }}</strong><small>{{ f.last_status }}</small></li>{% endfor %}</ul>
+  </section>{% endif %}
+</div>
+{% endblock %}

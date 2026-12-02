@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<style>
+.kn-me{max-width:980px;margin:0 auto}
+.kn-me .hero-card{display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap}
+.kn-me .ava{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;font-size:1.9rem;font-weight:800;color:#fff;flex:none;
+  background:linear-gradient(135deg,var(--primary),var(--accent));box-shadow:0 10px 24px -10px var(--primary)}
+.kn-me .hero-card h1{margin:0;font-size:clamp(1.35rem,3vw,1.8rem)}
+.kn-me .hero-card p{margin:.15rem 0 0;color:var(--muted)}
+.kn-me .tabsbar{display:flex;gap:.3rem;overflow-x:auto;scrollbar-width:none;margin:1.25rem 0;border-bottom:1px solid var(--border)}
+.kn-me .tabsbar a{padding:.65rem 1rem;font-weight:700;color:var(--muted)!important;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px;text-decoration:none!important}
+.kn-me .tabsbar a:hover{color:var(--text)!important}
+.kn-me section{scroll-margin-top:90px;margin-bottom:1.25rem}
+.kn-me section h2{font-size:1.15rem;margin:0 0 .25rem}
+.kn-me section .sub{color:var(--muted);margin:0 0 1rem;font-size:.9rem}
+.kn-me .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.9rem 1rem}
+.kn-me .grid2 .wide{grid-column:1/-1}
+.kn-me .ro{padding:.62rem .8rem;border:1px dashed var(--border);border-radius:var(--radius-sm);color:var(--text);display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.kn-me .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:.7rem}
+.kn-me .facts div{background:var(--surface-2);border-radius:12px;padding:.75rem .9rem}
+.kn-me .facts b{display:block;font-size:1.35rem;font-family:var(--font-display)}
+.kn-me .facts span{font-size:.8rem;color:var(--muted)}
+.kn-me .danger{border-color:color-mix(in srgb,var(--danger) 45%,var(--border))!important}
+.kn-me .danger h2{color:var(--danger)!important}
+.kn-me .errorlist{margin-top:.3rem}
+</style>
+<div class="kn-me">
+  <div class="card hero-card">
+    <span class="ava">{{ user.get_full_name|default:user.get_username|slice:":1"|upper }}</span>
+    <div><h1>{{ user.get_full_name|default:user.get_username }}</h1>
+      <p>{% if profile.headline %}{{ profile.headline }} - {% endif %}Member since {{ user.date_joined|date:"F Y" }}</p>
+      <div class="tags">{% if has_password %}<span class="badge">Password</span>{% endif %}{% for p in providers %}<span class="badge badge-info">{{ p }}</span>{% endfor %}
+        {% if user.is_staff %}<span class="badge badge-accent">Admin</span>{% endif %}</div></div>
+  </div>
+
+  <nav class="tabsbar"><a href="#details">Details</a><a href="#security">Security</a><a href="#data">My data</a><a href="#danger">Delete account</a>
+    {% if user.is_staff %}<a href="{% url 'staffdesk:overview' %}">Admin control centre &#8599;</a>{% endif %}</nav>
+
+  <section id="details" class="card"><h2>Personal details</h2><p class="sub">Only you and the site admin can see this.</p>
+    <form method="post" action="{% url 'knprofile:me' %}">{% csrf_token %}
+      <div class="grid2">
+        <div><label for="{{ af.first_name.id_for_label }}">First name</label>{{ af.first_name }}{{ af.first_name.errors }}</div>
+        <div><label for="{{ af.last_name.id_for_label }}">Last name</label>{{ af.last_name }}{{ af.last_name.errors }}</div>
+        <div class="wide"><label>Email</label>
+          {% if af.email %}{{ af.email }}{{ af.email.errors }}
+          {% else %}<div class="ro"><span>{{ user.email|default:"No email added" }}</span>{% if email_url %}<a href="{{ email_url }}">Manage emails</a>{% endif %}</div>{% endif %}</div>
+        <div><label>Username</label><div class="ro"><span>{{ user.get_username }}</span></div></div>
+        <div><label for="{{ pf.phone.id_for_label }}">Phone</label>{{ pf.phone }}{{ pf.phone.errors }}</div>
+        <div><label for="{{ pf.headline.id_for_label }}">Headline</label>{{ pf.headline }}</div>
+        <div><label for="{{ pf.location.id_for_label }}">Location</label>{{ pf.location }}</div>
+        <div class="wide"><label for="{{ pf.bio.id_for_label }}">About you</label>{{ pf.bio }}</div>
+      </div>
+      <div class="actions"><button class="btn" type="submit">Save details</button></div>
+    </form></section>
+
+  <section id="security" class="card"><h2>Security</h2>
+    <p class="sub">{% if has_password %}Change the password you use to sign in.{% else %}You sign in with {{ providers|join:", " }}. Add a password if you also want to sign in with your email.{% endif %}
+      Last sign-in: {% if user.last_login %}{{ user.last_login|date:"j M Y, H:i" }}{% else %}now{% endif %}.</p>
+    <form method="post" action="{% url 'knprofile:password' %}">{% csrf_token %}
+      <div class="grid2">{% for f in pw_form %}<div><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}</div>{% endfor %}</div>
+      <div class="actions"><button class="btn" type="submit">{% if has_password %}Change password{% else %}Set password{% endif %}</button>
+        {% if connections_url %}<a class="btn btn-secondary" href="{{ connections_url }}">Connected accounts (Google, X...)</a>{% endif %}</div>
+    </form></section>
+
+  <section id="data" class="card"><h2>My data</h2><p class="sub">Everything KaziNova stores for your account. Download a full copy at any time.</p>
+    {% if data %}<div class="facts">{% for d in data %}<div><b>{{ d.n }}</b><span>{{ d.name }}</span></div>{% endfor %}</div>
+    {% else %}<p class="muted">You have not saved anything yet.</p>{% endif %}
+    <div class="actions"><a class="btn btn-secondary" href="{% url 'knprofile:export' %}">Download my data (JSON)</a></div></section>
+
+  <section id="danger" class="card danger"><h2>Delete account</h2>
+    <p class="sub">This permanently removes your account, CVs, pipeline, links and everything listed above. It cannot be undone.</p>
+    {% if user.is_superuser %}<p class="muted">The site owner account cannot be deleted here.</p>{% else %}
+    <form method="post" action="{% url 'knprofile:delete' %}" onsubmit="return confirm('Delete your KaziNova account permanently?')">{% csrf_token %}
+      <div class="grid2"><div><label for="{{ del_form.confirm.id_for_label }}">Type DELETE to confirm</label>{{ del_form.confirm }}</div>
+        {% if del_form.password %}<div><label for="{{ del_form.password.id_for_label }}">Your password</label>{{ del_form.password }}</div>{% endif %}</div>
+      <div class="actions"><button class="btn btn-danger" type="submit">Delete my account</button></div>
+    </form>{% endif %}</section>
+</div>
+{% endblock %}

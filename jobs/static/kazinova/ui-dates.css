@@ -1,0 +1,19 @@
+/* KaziNova date chips v2 */
+.kn-dates{display:flex!important;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.75rem 0 .35rem;padding:0!important;border:0!important;font-size:inherit}
+.kn-date{display:inline-flex;align-items:center;gap:.4rem;padding:.34rem .72rem .34rem .55rem;border-radius:999px;font-family:var(--font);
+  font-size:.78rem;line-height:1.2;font-weight:600;white-space:nowrap;background:var(--surface-2);color:var(--text);border:1px solid var(--border);letter-spacing:0}
+.kn-date svg{width:14px;height:14px;flex:none;opacity:.8}
+.kn-date__label{font-weight:600;text-transform:uppercase;font-size:.64rem;letter-spacing:.08em;opacity:.7;margin-right:.1rem}
+.kn-date__value{font-weight:700;font-variant-numeric:tabular-nums}
+.kn-date__left{margin-left:.15rem;padding:.1rem .48rem;border-radius:999px;font-size:.7rem;font-weight:700;background:color-mix(in srgb,currentColor 12%,transparent)}
+.kn-date--new{background:color-mix(in srgb,var(--accent) 16%,var(--surface));border-color:color-mix(in srgb,var(--accent) 40%,transparent);color:color-mix(in srgb,var(--accent) 60%,var(--text))}
+.kn-date--rolling{background:color-mix(in srgb,var(--info) 11%,var(--surface));border-color:color-mix(in srgb,var(--info) 30%,transparent);color:color-mix(in srgb,var(--info) 70%,var(--text))}
+.kn-date--open{background:color-mix(in srgb,var(--success) 12%,var(--surface));border-color:color-mix(in srgb,var(--success) 32%,transparent);color:color-mix(in srgb,var(--success) 70%,var(--text))}
+.kn-date--soon{background:color-mix(in srgb,var(--warning) 15%,var(--surface));border-color:color-mix(in srgb,var(--warning) 40%,transparent);color:color-mix(in srgb,var(--warning) 65%,var(--text))}
+.kn-date--urgent{background:color-mix(in srgb,var(--danger) 13%,var(--surface));border-color:color-mix(in srgb,var(--danger) 42%,transparent);color:color-mix(in srgb,var(--danger) 75%,var(--text))}
+.kn-date--urgent .kn-date__left{background:var(--danger);color:#fff}
+.kn-date--closed{opacity:.7}.kn-date--closed .kn-date__value{text-decoration:line-through}
+.kn-deadline-bar{flex-basis:100%;height:4px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.kn-deadline-bar>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--success),var(--warning),var(--danger))}
+.kn-ago{font-size:.76rem;color:var(--muted)}
+html[data-theme="new-york-souvenir"] .kn-date{border-radius:3px;border:1.5px solid #141414}

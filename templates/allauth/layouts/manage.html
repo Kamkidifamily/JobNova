@@ -1,0 +1,15 @@
+{% extends "allauth/layouts/base.html" %}
+{% block body %}
+<main class="kn-acct-main kn-acct-wide">
+  <h1 class="kn-acct-title">Account settings</h1>
+  <nav class="kn-acct-tabs" aria-label="Account settings">
+    {% url 'account_email' as u_email %}{% url 'account_change_password' as u_pw %}
+    <a href="{{ u_email }}" class="{% if request.path == u_email %}on{% endif %}">Email</a>
+    <a href="{{ u_pw }}" class="{% if request.path == u_pw %}on{% endif %}">Password</a>
+    {% url 'socialaccount_connections' as u_soc %}{% if u_soc %}<a href="{{ u_soc }}" class="{% if request.path == u_soc %}on{% endif %}">Connected accounts</a>{% endif %}
+    {% url 'account_logout' as u_out %}<a href="{{ u_out }}" class="kn-out">Sign out</a>
+  </nav>
+  {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  <div class="kn-acct-card">{% block content %}{% endblock %}</div>
+</main>
+{% endblock %}

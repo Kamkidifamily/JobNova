@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="refresh" content="60">
+<title>Status - KaziNova</title>
+<style>
+body{margin:0;min-height:100dvh;font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;background:#f6f4ef;color:#0b2545;padding:clamp(1rem,5vw,3rem)}
+.w{max-width:640px;margin:0 auto}
+a.home{color:#0b2545;font-weight:800;text-decoration:none;font-size:1.2rem}
+.big{margin:1.5rem 0;padding:1.25rem 1.4rem;border-radius:16px;display:flex;gap:.9rem;align-items:center;font-weight:800;font-size:1.15rem}
+.ok{background:#e6f6ee;color:#0f5132}.maintenance{background:#fff4d6;color:#5c3d00}.down{background:#fde8e8;color:#7a1c1c}
+.dot{width:14px;height:14px;border-radius:50%;background:currentColor;flex:none}
+ul{list-style:none;padding:0;margin:0;background:#fff;border:1px solid #d3dde6;border-radius:14px}
+li{display:flex;justify-content:space-between;gap:1rem;padding:.9rem 1.1rem;border-bottom:1px solid #e6ecf1;flex-wrap:wrap}
+li:last-child{border-bottom:0}
+.g{color:#137a52;font-weight:700}.a{color:#9a6200;font-weight:700}.r{color:#b8322f;font-weight:700}
+small{color:#4f5f73;display:block;margin-top:1rem}
+</style></head><body><div class="w">
+<a class="home" href="/">KaziNova</a>
+<div class="big {{ state }}"><span class="dot"></span>
+{% if state == "ok" %}All systems operational{% elif state == "maintenance" %}Scheduled maintenance in progress{% else %}We are having problems{% endif %}</div>
+{% if state == "maintenance" %}<p>{{ s.maintenance_message }}</p>{% endif %}
+{% if s.announcement %}<p><strong>Notice:</strong> {{ s.announcement }}</p>{% endif %}
+<ul>
+  <li><span>Website</span><span class="{% if state == 'maintenance' %}a{% elif db %}g{% else %}r{% endif %}">{% if state == 'maintenance' %}Maintenance{% elif db %}Operational{% else %}Down{% endif %}</span></li>
+  <li><span>Database</span><span class="{% if db %}g{% else %}r{% endif %}">{% if db %}Operational{% else %}Down{% endif %}</span></li>
+  <li><span>Job updates</span><span class="g">{% if sync %}Last checked {{ sync|timesince }} ago{% else %}Waiting for first check{% endif %}</span></li>
+</ul>
+<small>This page refreshes every minute.</small>
+</div></body></html>

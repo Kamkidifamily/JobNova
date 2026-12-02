@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Job sites{% endblock %}
+{% block content %}
+<style>
+.kn-js{--c-teal:#0e7c86;--c-coral:#e4573f;--c-amber:#c78400;--c-violet:#7b3fa0;--c-blue:#2f6fde;--c-green:#2b8a57;--c-rose:#c8385a;--c-slate:#5b6b7f}
+.kn-js .kn-tabs{display:flex;gap:.35rem;border-bottom:1px solid var(--border);margin:0 0 1.25rem}
+.kn-js .kn-tabs a{padding:.7rem 1.1rem;font-weight:700;color:var(--muted)!important;border-bottom:3px solid transparent;margin-bottom:-1px;text-decoration:none}
+.kn-js .kn-tabs a.on{color:var(--primary)!important;border-bottom-color:var(--primary)}
+.kn-js .kn-tabs .n{font-size:.72rem;background:var(--surface-2);border-radius:999px;padding:.05rem .45rem;margin-left:.3rem;color:var(--text)}
+.kn-js .kn-chips{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:0 0 1.25rem}
+.kn-js .kn-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .8rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text)!important;font-size:.83rem;font-weight:600;text-decoration:none!important}
+.kn-js .kn-chip:hover{border-color:var(--primary)}
+.kn-js .kn-chip.on{background:var(--primary);color:var(--on-primary)!important;border-color:var(--primary)}
+.kn-js .kn-dot{width:9px;height:9px;border-radius:50%;background:var(--c-teal);flex:none}
+.kn-js .kn-chip small{opacity:.7;font-weight:600}
+.kn-js [data-c="coral"]{--dc:var(--c-coral)}.kn-js [data-c="amber"]{--dc:var(--c-amber)}.kn-js [data-c="violet"]{--dc:var(--c-violet)}
+.kn-js [data-c="blue"]{--dc:var(--c-blue)}.kn-js [data-c="green"]{--dc:var(--c-green)}.kn-js [data-c="rose"]{--dc:var(--c-rose)}
+.kn-js [data-c="slate"]{--dc:var(--c-slate)}.kn-js [data-c="teal"]{--dc:var(--c-teal)}
+.kn-js [data-c] .kn-dot,.kn-js .kn-dot[data-c]{background:var(--dc)}
+.kn-js .kn-catpill{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;
+  background:color-mix(in srgb,var(--dc,var(--c-teal)) 14%,var(--surface));color:color-mix(in srgb,var(--dc,var(--c-teal)) 75%,var(--text))}
+.kn-js details.kn-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin:0 0 1.25rem}
+.kn-js details.kn-panel>summary{cursor:pointer;list-style:none;padding:1rem 1.25rem;font-weight:700;display:flex;align-items:center;gap:.6rem;color:var(--text)}
+.kn-js details.kn-panel>summary::-webkit-details-marker{display:none}
+.kn-js details.kn-panel>summary .plus{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--primary);color:var(--on-primary);font-size:1.1rem;transition:transform .2s}
+.kn-js details.kn-panel[open]>summary .plus{transform:rotate(45deg)}
+.kn-js .kn-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem 1rem;padding:0 1.25rem 1.25rem}
+.kn-js .kn-form .wide{grid-column:1/-1}
+.kn-js .kn-form label{margin-bottom:.3rem}
+.kn-js .kn-form .catpair{display:flex;gap:.5rem}.kn-js .kn-form .catpair>*{flex:1}
+.kn-js .kn-form .chk label{display:flex;align-items:center;gap:.4rem;margin-top:1.9rem}
+.kn-js .kn-form .go{grid-column:1/-1;display:flex;justify-content:flex-end}
+.kn-js .kn-toolbar{display:flex;gap:.6rem;flex-wrap:wrap;margin:0 0 1rem}
+.kn-js .kn-toolbar input{flex:1 1 240px;width:auto!important}
+.kn-js .kn-row{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:1rem 1.2rem}
+.kn-js .kn-row+.kn-row{margin-top:.6rem}
+.kn-js .kn-row .main{flex:1 1 320px;min-width:0}
+.kn-js .kn-row a.t{font-weight:700;font-size:1.02rem;color:var(--text)!important}
+.kn-js .kn-row .sub{color:var(--muted);font-size:.86rem;margin:.15rem 0 .2rem}
+.kn-js .kn-row .note{font-size:.86rem;color:var(--muted);margin:.35rem 0 0;white-space:pre-line}
+.kn-js .kn-row .side{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.kn-js .kn-row .side form{margin:0;display:flex;gap:.4rem}
+.kn-js .kn-row select.mv{width:auto!important;padding:.35rem 1.8rem .35rem .6rem!important;font-size:.8rem!important}
+.kn-js .kn-site{display:flex;flex-direction:column;gap:.6rem}
+.kn-js .kn-site-top{display:flex;gap:.75rem;align-items:center}
+.kn-js .kn-ava{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;flex:none;text-transform:uppercase}
+.kn-js .kn-site h3{margin:0;font-size:1.02rem}
+.kn-js .kn-dom{color:var(--muted);font-size:.8rem;word-break:break-all}
+.kn-js .kn-status{font-size:.8rem;color:var(--muted)}
+.kn-js .kn-site .actions{margin-top:auto}.kn-js .kn-site .actions form{margin:0}
+.kn-js .kn-catlist{display:flex;flex-wrap:wrap;gap:.5rem;padding:0 1.25rem 1rem}
+.kn-js .kn-catlist form{margin:0}
+.kn-js .kn-catlist .kn-catpill button{all:unset;cursor:pointer;font-weight:800;padding-left:.25rem;opacity:.7}
+.kn-js .kn-catlist .kn-catpill button:hover{opacity:1}
+.kn-js h2.sec{margin:2rem 0 .9rem;font-size:1.2rem}
+</style>
+
+<div class="kn-js">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Sources</p>
+      <h1>Job sites &amp; links</h1>
+      <p class="lead">Save single job adverts, or whole job boards that are checked every 2 hours. Group everything into categories.</p>
+    </div>
+  </div>
+
+  <nav class="kn-tabs">
+    <a href="?tab=links" class="{% if tab == 'links' %}on{% endif %}">My job links<span class="n">{{ n_links }}</span></a>
+    <a href="?tab=sites" class="{% if tab == 'sites' %}on{% endif %}">Job sites<span class="n">{{ sites|length }}</span></a>
+  </nav>
+
+  <div class="kn-chips">
+    <a class="kn-chip {% if not cat %}on{% endif %}" href="?tab={{ tab }}">All</a>
+    {% for c in cats %}
+      <a class="kn-chip {% if cat == c.pk|stringformat:'d' %}on{% endif %}" data-c="{{ c.color }}" href="?tab={{ tab }}&cat={{ c.pk }}">
+        <span class="kn-dot"></span>{{ c.name }}<small>{% if tab == 'links' %}{{ c.n_links }}{% else %}{{ c.n_sites }}{% endif %}</small></a>
+    {% endfor %}
+    <a class="kn-chip {% if cat == 'none' %}on{% endif %}" href="?tab={{ tab }}&cat=none">Uncategorised</a>
+  </div>
+
+{% if tab == 'links' %}
+  <details class="kn-panel" {% if not links.object_list %}open{% endif %}>
+    <summary><span class="plus">+</span>Add a job link</summary>
+    <form method="post" action="{% url 'jobsites:link_add' %}" class="kn-form">{% csrf_token %}
+      <div class="wide"><label for="{{ link_form.url.id_for_label }}">{{ link_form.url.label }}</label>{{ link_form.url }}</div>
+      <div><label for="{{ link_form.title.id_for_label }}">{{ link_form.title.label }}</label>{{ link_form.title }}</div>
+      <div><label for="{{ link_form.company.id_for_label }}">Company</label>{{ link_form.company }}</div>
+      <div><label for="{{ link_form.location.id_for_label }}">Location</label>{{ link_form.location }}</div>
+      <div><label for="{{ link_form.deadline.id_for_label }}">Deadline</label>{{ link_form.deadline }}</div>
+      <div class="wide"><label>Category</label><div class="catpair">{{ link_form.group }}{{ link_form.new_category }}</div></div>
+      <div class="wide"><label for="{{ link_form.notes.id_for_label }}">Notes</label>{{ link_form.notes }}</div>
+      <div class="go"><button class="btn" type="submit">Save job link</button></div>
+    </form>
+  </details>
+
+  <form method="get" class="kn-toolbar"><input type="hidden" name="tab" value="links">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Search title, company, location or notes" aria-label="Search">
+    <button class="btn btn-secondary" type="submit">Search</button></form>
+
+  {% for l in links %}
+  <div class="card kn-row">
+    <div class="main">
+      <a class="t" href="{% url 'jobsites:link_go' l.pk %}" target="_blank" rel="noopener">{{ l.title }}</a>
+      <div class="sub">{% if l.company %}{{ l.company }} - {% endif %}{% if l.location %}{{ l.location }} - {% endif %}{{ l.domain }}</div>
+      {% if l.group %}<span class="kn-catpill" data-c="{{ l.group.color }}"><span class="kn-dot"></span>{{ l.group.name }}</span>{% endif %}
+      <div>Posted {{ l.created|date:"j M Y" }} Deadline {% if l.deadline %}{{ l.deadline|date:"j M Y" }}{% else %}Open until filled{% endif %}</div>
+      {% if l.notes %}<p class="note">{{ l.notes }}</p>{% endif %}
+    </div>
+    <div class="side">
+      <form method="post" action="{% url 'jobsites:link_move' l.pk %}">{% csrf_token %}<input type="hidden" name="cat" value="{{ cat }}">
+        <select name="group" class="mv" aria-label="Category" onchange="this.form.submit()">
+          <option value="">No category</option>
+          {% for c in cats %}<option value="{{ c.pk }}" {% if l.group_id == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select></form>
+      <a class="btn btn-sm" href="{% url 'jobsites:link_go' l.pk %}" target="_blank" rel="noopener">Open job</a>
+      <a class="btn btn-secondary btn-sm" href="{% url 'jobsites:link_edit' l.pk %}">Edit</a>
+      <form method="post" action="{% url 'jobsites:link_delete' l.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Remove</button></form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state">{% if q or cat %}No job links match this filter.{% else %}No job links yet. Paste one above.{% endif %}</div>
+  {% endfor %}
+  {% if links.has_other_pages %}<div class="pagination">
+    {% if links.has_previous %}<a href="?tab=links&cat={{ cat }}&q={{ q|urlencode }}&lpage={{ links.previous_page_number }}">Previous</a>{% endif %}
+    <span class="current">{{ links.number }} / {{ links.paginator.num_pages }}</span>
+    {% if links.has_next %}<a href="?tab=links&cat={{ cat }}&q={{ q|urlencode }}&lpage={{ links.next_page_number }}">Next</a>{% endif %}</div>{% endif %}
+
+{% else %}
+  <details class="kn-panel">
+    <summary><span class="plus">+</span>Add a job site</summary>
+    <form method="post" action="{% url 'jobsites:add' %}" class="kn-form">{% csrf_token %}
+      <div class="wide"><label for="{{ site_form.url.id_for_label }}">{{ site_form.url.label }}</label>{{ site_form.url }}</div>
+      <div><label for="{{ site_form.name.id_for_label }}">Name</label>{{ site_form.name }}</div>
+      <div class="wide"><label>Category</label><div class="catpair">{{ site_form.group }}{{ site_form.new_category }}</div></div>
+      {% if site_form.is_global %}<div class="chk"><label>{{ site_form.is_global }} Share with all users</label></div>{% endif %}
+      <div class="go"><button class="btn" type="submit">Add site</button></div>
+    </form>
+  </details>
+
+  <div class="grid">
+  {% for s in sites %}
+    <article class="card kn-site">
+      <div class="kn-site-top"><span class="kn-ava">{{ s.name|slice:":1" }}</span>
+        <div><h3>{{ s.name }}</h3><div class="kn-dom">{{ s.domain }}</div></div></div>
+      <div class="tags">
+        {% if s.group %}<span class="kn-catpill" data-c="{{ s.group.color }}"><span class="kn-dot"></span>{{ s.group.name }}</span>{% endif %}
+        {% if s.is_global %}<span class="badge badge-info">Shared</span>{% else %}<span class="badge badge-primary">Mine</span>{% endif %}
+        <span class="badge badge-success">{{ s.n }} opening{{ s.n|pluralize }}</span>
+      </div>
+      <div class="kn-status">{% if s.last_scanned %}Checked {{ s.last_scanned|timesince }} ago - {{ s.last_status }}{% else %}Not checked yet{% endif %}</div>
+      {% if s.owner_id == user.id or user.is_staff %}
+      <form method="post" action="{% url 'jobsites:site_move' s.pk %}">{% csrf_token %}<input type="hidden" name="cat" value="{{ cat }}">
+        <select name="group" class="mv" aria-label="Category" onchange="this.form.submit()">
+          <option value="">No category</option>
+          {% for c in cats %}<option value="{{ c.pk }}" {% if s.group_id == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select></form>
+      {% endif %}
+      <div class="actions">
+        <a class="btn btn-secondary btn-sm" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">Open site</a>
+        <form method="post" action="{% url 'jobsites:scan' s.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Check now</button></form>
+        {% if s.owner_id == user.id or user.is_staff %}
+        <form method="post" action="{% url 'jobsites:delete' s.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Remove</button></form>
+        {% endif %}
+      </div>
+    </article>
+  {% empty %}
+    <div class="empty-state">No job sites in this category.</div>
+  {% endfor %}
+  </div>
+
+  <h2 class="sec">Openings found on these sites</h2>
+  <form method="get" class="kn-toolbar"><input type="hidden" name="tab" value="sites">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Keyword, e.g. accountant" aria-label="Keyword">
+    <button class="btn btn-secondary" type="submit">Filter</button></form>
+  {% for l in page %}
+  <div class="card kn-row">
+    <div class="main"><a class="t" href="{% url 'jobsites:go' l.pk %}" target="_blank" rel="noopener">{{ l.title }}</a>
+      <div class="sub">{{ l.site.name }}</div>
+      <div>Posted {{ l.found_at|date:"j M Y" }}</div></div>
+    <div class="side"><a class="btn btn-sm" href="{% url 'jobsites:go' l.pk %}" target="_blank" rel="noopener">View job</a></div>
+  </div>
+  {% empty %}
+  <div class="empty-state">{% if q or cat %}No openings match this filter.{% else %}Openings appear here after your sites are checked.{% endif %}</div>
+  {% endfor %}
+  {% if page.has_other_pages %}<div class="pagination">
+    {% if page.has_previous %}<a href="?tab=sites&cat={{ cat }}&q={{ q|urlencode }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    <span class="current">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?tab=sites&cat={{ cat }}&q={{ q|urlencode }}&page={{ page.next_page_number }}">Next</a>{% endif %}</div>{% endif %}
+{% endif %}
+
+  <details class="kn-panel" style="margin-top:2rem">
+    <summary><span class="plus">+</span>Manage categories</summary>
+    <div class="kn-catlist">
+      {% for c in cats %}
+        <span class="kn-catpill" data-c="{{ c.color }}"><span class="kn-dot"></span>{{ c.name }}
+        {% if c.owner_id == user.id or user.is_staff and not c.owner_id %}
+          <form method="post" action="{% url 'jobsites:cat_delete' c.pk %}" style="display:inline">{% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}">
+          <button type="submit" title="Delete {{ c.name }}" aria-label="Delete {{ c.name }}">&times;</button></form>
+        {% endif %}</span>
+      {% endfor %}
+    </div>
+    <form method="post" action="{% url 'jobsites:cat_add' %}" class="kn-form">{% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}">
+      <div><label for="{{ cat_form.name.id_for_label }}">New category</label>{{ cat_form.name }}</div>
+      <div><label for="{{ cat_form.color.id_for_label }}">Colour</label>{{ cat_form.color }}</div>
+      <div class="go"><button class="btn" type="submit">Create category</button></div>
+    </form>
+  </details>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="ocean-sunset">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find, tailor and apply - KaziNova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&family=Libre+Franklin:wght@400;500;600;700&family=DM+Serif+Display&family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap">
+<link rel="stylesheet" href="{% static 'kazinova/ui.css' %}">
+<link rel="stylesheet" href="{% static 'kazinova/ui-step1.css' %}">
+<link rel="stylesheet" href="{% static 'kazinova/ui-step2.css' %}">
+<script src="{% static 'kazinova/theme.js' %}"></script>
+<script src="{% static 'kazinova/contrast.js' %}" defer></script>
+<script src="{% static 'kazinova/nav.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'kazinova/ui-dates.css' %}">
+<script src="{% static 'kazinova/dates.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'kazinova/responsive.css' %}">
+<script src="{% static 'kazinova/responsive.js' %}" defer></script>
+</head>
+<body class="kn-bare">
+<header class="kn-topbar">
+  <a class="kn-logo" href="/"><span class="kn-logo-mark"></span>KaziNova</a>
+  {% if user.is_authenticated %}<a class="kn-link" href="{% url 'dashboard' %}">Open dashboard</a>{% else %}<a class="kn-link" href="{% url 'account_login' %}">Sign in</a>{% endif %}
+</header>
+<main class="kn-landing">
+  <section>
+    <h1>Find it. Tailor it. <em>Get hired.</em></h1>
+    <p class="kn-sub">Every job in one place, with a CV made for each one.</p>
+    <div class="kn-cta">
+      {% if user.is_authenticated %}
+        <a class="btn kn-btn-primary" href="{% url 'dashboard' %}">Go to dashboard</a>
+      {% else %}
+        <a class="btn kn-btn-primary" href="{% url 'account_signup' %}">Get started free</a>
+        <a class="btn kn-btn-ghost" href="{% url 'account_login' %}">Sign in</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="kn-scene" aria-label="How KaziNova works: find jobs, track them, tailor your CV, apply">
+    <div class="kn-steps">
+      <div class="kn-step"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></i>Find</div>
+      <div class="kn-step"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></i>Track</div>
+      <div class="kn-step"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15l2 2 4-4"/></svg></i>Tailor</div>
+      <div class="kn-step"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></i>Apply</div>
+    </div>
+    <div class="kn-stage">
+      <div class="kn-frame">
+        <div class="kn-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="kn-typed"></span></div>
+        <div class="kn-results">
+          <div class="kn-job"><b></b><div><div class="kn-ln m"></div><div class="kn-ln s"></div></div><span class="kn-pill"></span></div>
+          <div class="kn-job"><b></b><div><div class="kn-ln l"></div><div class="kn-ln s"></div></div><span class="kn-pill"></span></div>
+          <div class="kn-job"><b></b><div><div class="kn-ln m"></div><div class="kn-ln s"></div></div><span class="kn-pill"></span></div>
+        </div>
+      </div>
+      <div class="kn-frame">
+        <div class="kn-board">
+          <div class="kn-col"><h6>SAVED</h6><span class="kn-mover"></span><div class="kn-mini" style="opacity:0"></div><div class="kn-mini"></div></div>
+          <div class="kn-col"><h6>PREPARING</h6><div class="kn-mini"></div></div>
+          <div class="kn-col"><h6>APPLIED</h6><div class="kn-mini" style="opacity:0"></div><div class="kn-mini"></div></div>
+        </div>
+      </div>
+      <div class="kn-frame">
+        <div class="kn-docs">
+          <div class="kn-doc"><div class="kn-ln s"></div><div class="kn-ln l"></div><div class="kn-ln m"></div><div class="kn-ln l"></div><div class="kn-ln m"></div><div class="kn-ln s"></div></div>
+          <span class="kn-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <div class="kn-doc"><div class="kn-ln s"></div><div class="kn-ln kn-hl"></div><div class="kn-ln m"></div><div class="kn-ln kn-hl b"></div><div class="kn-ln kn-hl c"></div><div class="kn-ring"><span>92%</span></div></div>
+        </div>
+      </div>
+      <div class="kn-frame">
+        <div class="kn-send">
+          <svg class="kn-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          <span class="kn-done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>APPLIED</span>
+          <div class="kn-confetti"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

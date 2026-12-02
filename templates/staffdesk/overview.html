@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Control centre{% endblock %}
+{% block content %}
+<style>
+.kn-cc .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.8rem;margin:0 0 1.25rem}
+.kn-cc .kpis a{text-decoration:none!important;color:var(--text)!important}
+.kn-cc .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:1.1rem;margin-bottom:1.1rem}
+.kn-cc h2{font-size:1.1rem;margin:0 0 .8rem;display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap}
+.kn-cc h2 small{font-weight:500;color:var(--muted);font-size:.8rem}
+.kn-cc .chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:.5rem;border-bottom:1px solid var(--border)}
+.kn-cc .chart span{flex:1;min-width:2px;border-radius:4px 4px 0 0;background:linear-gradient(var(--primary),color-mix(in srgb,var(--primary) 55%,var(--accent)));position:relative}
+.kn-cc .chart span[data-n="0"]{background:var(--surface-2)}
+.kn-cc .chart span:hover::after{content:attr(title);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:.7rem;padding:.2rem .4rem;border-radius:5px;white-space:nowrap;margin-bottom:4px;z-index:2}
+.kn-cc .axis{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:.35rem}
+.kn-cc .checks{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.kn-cc .checks li{display:flex;gap:.7rem;align-items:flex-start;margin:0;max-width:none}
+.kn-cc .checks i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-style:normal;font-weight:800;font-size:.8rem;color:#fff}
+.kn-cc .checks .ok i{background:var(--success)}.kn-cc .checks .warn i{background:var(--warning)}
+.kn-cc .checks b{display:block}.kn-cc .checks span{color:var(--muted);font-size:.86rem}
+.kn-cc .people{list-style:none;margin:0;padding:0}
+.kn-cc .people li{display:flex;justify-content:space-between;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--border);margin:0;max-width:none;font-size:.9rem}
+.kn-cc .people li:last-child{border-bottom:0}
+.kn-cc .people small{color:var(--muted);white-space:nowrap}
+.kn-cc .links{display:flex;gap:.5rem;flex-wrap:wrap}
+</style>
+<div class="kn-cc">
+  <div class="page-header"><div><p class="eyebrow">Admin</p><h1>Control centre</h1>
+    <p class="lead">How KaziNova is doing right now. Only admins can open this page.</p></div>
+    <div class="links"><a class="btn btn-secondary" href="{% url 'staffdesk:users' %}">Users</a>
+      <a class="btn btn-secondary" href="{% url 'staffdesk:outbox' %}">Email outbox</a>
+      <a class="btn btn-secondary" href="/job-sites/?tab=sites">Job sites</a>
+      <a class="btn btn-secondary" href="{% url 'admin:index' %}">Database admin</a></div></div>
+
+  <div class="kpis">
+    <a href="{% url 'staffdesk:users' %}"><div class="stat"><span class="value">{{ k.users }}</span><span class="label">Total users</span></div></a>
+    <a href="{% url 'staffdesk:users' %}?f=online"><div class="stat"><span class="value">{{ k.active24 }}</span><span class="label">Active today</span></div></a>
+    <a href="{% url 'staffdesk:users' %}"><div class="stat"><span class="value">{{ k.active7 }}</span><span class="label">Active this week</span></div></a>
+    <a href="{% url 'staffdesk:users' %}?f=new"><div class="stat"><span class="value">{{ k.new7 }}</span><span class="label">New this week</span></div></a>
+    {% if sites %}<a href="/job-sites/?tab=sites"><div class="stat"><span class="value">{{ sites.new24 }}</span><span class="label">Openings found today</span></div></a>{% endif %}
+    <a href="{% url 'staffdesk:outbox' %}"><div class="stat"><span class="value">{{ k.mail_failed }}</span><span class="label">Emails not delivered (7 days)</span></div></a>
+  </div>
+
+  <div class="two">
+    <section class="card"><h2>Sign-ups, last 30 days <small>{{ k.signups30 }} total</small></h2>
+      <div class="chart" role="img" aria-label="Daily sign-ups for the last 30 days">
+        {% for s in series %}<span style="height:{{ s.pct }}%" data-n="{{ s.n }}" title="{{ s.d|date:'j M' }}: {{ s.n }}"></span>{% endfor %}</div>
+      <div class="axis"><span>{{ series.0.d|date:"j M" }}</span><span>Peak {{ peak }}/day</span><span>Today</span></div></section>
+    <section class="card"><h2>Site health</h2>
+      <ul class="checks">{% for name, good, text in checks %}
+        <li class="{% if good %}ok{% else %}warn{% endif %}"><i>{% if good %}&#10003;{% else %}!{% endif %}</i><div><b>{{ name }}</b><span>{{ text }}</span></div></li>{% endfor %}</ul></section>
+  </div>
+
+  <div class="two">
+    <section class="card"><h2>Newest users <a href="{% url 'staffdesk:users' %}?f=new" style="font-size:.85rem">See all</a></h2>
+      <ul class="people">{% for u in recent %}<li><span>{{ u.get_full_name|default:u.get_username }}{% if u.email %} <small>{{ u.email }}</small>{% endif %}</span><small>joined {{ u.date_joined|timesince }} ago</small></li>
+      {% empty %}<li class="muted">No users yet.</li>{% endfor %}</ul></section>
+    <section class="card"><h2>Recently signed in</h2>
+      <ul class="people">{% for u in seen %}<li><span>{{ u.get_full_name|default:u.get_username }}</span><small>{{ u.last_login|timesince }} ago</small></li>
+      {% empty %}<li class="muted">Nobody has signed in yet.</li>{% endfor %}</ul></section>
+  </div>
+
+  {% if sites %}<section class="card"><h2>Job sites <small>{{ sites.total }} sites - {{ sites.listings }} openings stored - {{ sites.n_failing }} with problems</small></h2>
+    {% if sites.failing %}<ul class="people">{% for s in sites.failing %}<li><span><b>{{ s.name }}</b> <small>{{ s.domain }}</small></span><small>{{ s.last_status }}</small></li>{% endfor %}</ul>
+    {% else %}<p class="muted" style="margin:0">Every job site was reached on its last check.</p>{% endif %}</section>{% endif %}
+</div>
+{% endblock %}

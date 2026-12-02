@@ -1,0 +1,15 @@
+{% load static %}
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sign in · KaziNova</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="{% static 'kazinova/ui.css' %}">
+<script src="{% static 'kazinova/theme.js' %}"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito+Sans:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&family=Libre+Franklin:wght@400;500;600;700&family=DM+Serif+Display&family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap">
+<link rel="stylesheet" href="{% static 'kazinova/ui-step1.css' %}">
+<script src="{% static 'kazinova/dates.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'kazinova/ui-step2.css' %}">
+<script src="{% static 'kazinova/contrast.js' %}" defer></script>
+<script src="{% static 'kazinova/nav.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'kazinova/ui-dates.css' %}">
+<link rel="stylesheet" href="{% static 'kazinova/responsive.css' %}">
+<script src="{% static 'kazinova/responsive.js' %}" defer></script>
+</head><body class="login-body"><div class="login-visual"><div class="orb orb-one"></div><div class="orb orb-two"></div><div><span class="eyebrow light">THE CAREER OPERATING SYSTEM</span><h1>Turn a good opportunity into your strongest application.</h1><p>Discover jobs, understand every requirement, tailor your story and move with confidence.</p></div><div class="quote-card">“One focused workspace from first search to signed offer.”</div></div><div class="login-panel"><form method="post" class="auth-card">{% csrf_token %}<div class="brand dark"><span class="brand-mark">K</span><span>KaziNova<small>Discover. Tailor. Apply.</small></span></div><h2>Welcome back</h2><p>Continue building your next move.</p>{{ form.non_field_errors }}<label>Username{{ form.username }}</label><label>Password{{ form.password }}</label><button class="btn primary full">Sign in</button><div class="auth-links"><a href="{% url 'password_reset' %}">Forgot password?</a></div><div class="demo-note"><strong>Demo</strong><br>demo / KaziNovaDemo!2026</div></form></div></body></html>

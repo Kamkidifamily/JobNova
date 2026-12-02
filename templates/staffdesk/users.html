@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<style>
+.kn-sd .kn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:.8rem;margin:0 0 1.25rem}
+.kn-sd .kn-stats a{display:block;text-decoration:none!important;color:var(--text)!important}
+.kn-sd .kn-stats a.on .stat{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+.kn-sd .stat .value{font-size:1.8rem}
+.kn-sd .kn-give{border-left:4px solid var(--success)!important;margin-bottom:1.25rem}
+.kn-sd .kn-give .row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.kn-sd .kn-give input{flex:1 1 260px;font-family:Consolas,monospace!important}
+.kn-sd td .acts{display:flex;gap:.35rem;flex-wrap:wrap}
+.kn-sd td .acts form{margin:0}
+.kn-sd .who strong{display:block}
+.kn-sd .who small{color:var(--muted)}
+.kn-sd .top{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.kn-sd .top form{display:flex;gap:.5rem;flex:1 1 300px}
+.kn-sd .top input{flex:1}
+@media (max-width:760px){
+  .kn-sd table,.kn-sd thead,.kn-sd tbody,.kn-sd tr,.kn-sd td{display:block;width:100%}
+  .kn-sd .kn-table-scroll>table{min-width:0}
+  .kn-sd thead{display:none}
+  .kn-sd tr{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:.7rem;padding:.4rem .2rem;background:var(--surface)}
+  .kn-sd td{border:0!important;padding:.35rem .8rem}
+  .kn-sd td[data-l]::before{content:attr(data-l);display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .kn-sd td .acts>*{flex:1 1 auto}.kn-sd td .acts button{width:100%}
+}
+</style>
+<div class="kn-sd">
+  <div class="page-header"><div><p class="eyebrow">Admin</p><h1>Users</h1>
+    <p class="lead">Everyone registered on KaziNova. Only staff can see this page.</p></div>
+    <div class="actions" style="margin:0"><a class="btn btn-secondary" href="{% url 'staffdesk:outbox' %}">Email outbox</a>
+      <a class="btn btn-secondary" href="{% url 'staffdesk:export' %}">Export CSV</a></div></div>
+
+  <div class="kn-stats">
+    <a href="?" class="{% if not f %}on{% endif %}"><div class="stat"><span class="value">{{ stats.total }}</span><span class="label">Total users</span></div></a>
+    <a href="?f=online" class="{% if f == 'online' %}on{% endif %}"><div class="stat"><span class="value">{{ stats.online24 }}</span><span class="label">Signed in last 24h</span></div></a>
+    <a href="?f=new" class="{% if f == 'new' %}on{% endif %}"><div class="stat"><span class="value">{{ stats.new7 }}</span><span class="label">New this week</span></div></a>
+    <a href="?f=never" class="{% if f == 'never' %}on{% endif %}"><div class="stat"><span class="value">{{ stats.never }}</span><span class="label">Never signed in</span></div></a>
+    <a href="?f=inactive" class="{% if f == 'inactive' %}on{% endif %}"><div class="stat"><span class="value">{{ stats.blocked }}</span><span class="label">Blocked</span></div></a>
+    <a href="?f=staff" class="{% if f == 'staff' %}on{% endif %}"><div class="stat"><span class="value">{{ stats.staff }}</span><span class="label">Admins</span></div></a>
+  </div>
+
+  {% if reset_link %}<div class="card kn-give"><strong>Reset link for {{ reset_link.user }}</strong>{% if reset_link.email %} ({{ reset_link.email }}){% endif %}
+    <div class="muted" style="font-size:.86rem">Send this by WhatsApp, SMS or email. It works once and expires in 3 days. It is not shown again.</div>
+    <div class="row"><input id="kn-copy1" readonly value="{{ reset_link.link }}"><button class="btn" type="button" data-copy="kn-copy1">Copy link</button></div></div>{% endif %}
+  {% if temp_pw %}<div class="card kn-give"><strong>Temporary password for {{ temp_pw.user }}</strong>
+    <div class="muted" style="font-size:.86rem">Their old password no longer works. Ask them to change it after signing in. It is not shown again.</div>
+    <div class="row"><input id="kn-copy2" readonly value="{{ temp_pw.pw }}"><button class="btn" type="button" data-copy="kn-copy2">Copy password</button></div></div>{% endif %}
+
+  {% if resets %}<details class="card" style="margin-bottom:1.25rem"><summary style="cursor:pointer;font-weight:700">Recent emails the app tried to send ({{ resets|length }})</summary>
+    <ul style="margin:.75rem 0 0;padding-left:1rem">{% for m in resets %}<li><a href="{% url 'staffdesk:outbox_detail' m.pk %}">{{ m.subject }}</a> to {{ m.to }} - {{ m.created|timesince }} ago
+      {% if m.delivered %}<span class="badge badge-success">delivered</span>{% else %}<span class="badge badge-warning">not delivered</span>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+
+  <div class="top"><form method="get">{% if f %}<input type="hidden" name="f" value="{{ f }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name, username or email" aria-label="Search users">
+    <button class="btn btn-secondary" type="submit">Search</button></form>
+    <span class="muted">{{ page.paginator.count }} shown</span></div>
+
+  <table>
+    <thead><tr><th>User</th><th>Joined</th><th>Last sign-in</th><th>Sign-in method</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for u in page %}
+      <tr>
+        <td class="who" data-l="User"><strong>{{ u.get_full_name|default:u.get_username }}</strong><small>{{ u.get_username }}{% if u.email %} - {{ u.email }}{% endif %}</small></td>
+        <td data-l="Joined">{{ u.date_joined|date:"j M Y" }}</td>
+        <td data-l="Last sign-in">{% if u.last_login %}{{ u.last_login|timesince }} ago{% else %}<span class="muted">Never</span>{% endif %}</td>
+        <td data-l="Sign-in method">{{ u.kn_providers|default:"Password" }}</td>
+        <td data-l="Status">{% if u.is_superuser %}<span class="badge badge-accent">Owner</span>{% elif u.is_staff %}<span class="badge badge-primary">Admin</span>{% endif %}
+          {% if u.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-danger">Blocked</span>{% endif %}</td>
+        <td data-l="Actions"><div class="acts">
+          <form method="post" action="{% url 'staffdesk:reset_link' u.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm" type="submit">Reset link</button></form>
+          {% if not u.is_superuser or u.pk == user.pk %}<form method="post" action="{% url 'staffdesk:temp_password' u.pk %}" onsubmit="return confirm('Replace {{ u.get_username|escapejs }}\'s password with a temporary one?')">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-secondary btn-sm" type="submit">Temp password</button></form>{% endif %}
+          {% if u.pk != user.pk and not u.is_superuser %}<form method="post" action="{% url 'staffdesk:toggle' u.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-ghost btn-sm" type="submit">{% if u.is_active %}Block{% else %}Unblock{% endif %}</button></form>{% endif %}
+        </div></td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="muted">No users match.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if page.has_other_pages %}<div class="pagination">
+    {% if page.has_previous %}<a href="?f={{ f }}&q={{ q|urlencode }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    <span class="current">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?f={{ f }}&q={{ q|urlencode }}&page={{ page.next_page_number }}">Next</a>{% endif %}</div>{% endif %}
+</div>
+<script>
+document.querySelectorAll(".kn-sd [data-copy]").forEach(function(b){b.addEventListener("click",function(){
+  var i=document.getElementById(b.dataset.copy);i.select();
+  (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand("copy")});
+  b.textContent="Copied";});});
+</script>
+{% endblock %}

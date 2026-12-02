@@ -1,0 +1,7 @@
+document.querySelector('[data-nav]')?.addEventListener('click',()=>document.body.classList.toggle('nav-open'));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab],.tab-pane').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelector(`[data-pane="${b.dataset.tab}"]`)?.classList.add('active')}));
+document.querySelectorAll('[data-doc]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-doc],.document').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelector(`[data-document="${b.dataset.doc}"]`)?.classList.add('active')}));
+const beginLoading=()=>document.body.classList.add('is-loading');
+document.querySelectorAll('a[href]').forEach(link=>link.addEventListener('click',event=>{const url=new URL(link.href,location.href);if(!event.defaultPrevented&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!link.target&&url.origin===location.origin&&!url.hash){beginLoading()}}));
+document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',()=>{const submit=form.querySelector('[type="submit"],button:not([type])');if(submit){submit.disabled=true;submit.dataset.originalText=submit.textContent;submit.textContent='Working…'}if(form.closest('.app-shell'))beginLoading()}));
+window.addEventListener('pageshow',()=>document.body.classList.remove('is-loading'));

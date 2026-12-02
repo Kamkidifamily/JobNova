@@ -1,0 +1,133 @@
+/* KaziNova Step 2 - simple landing, clean auth, animated explainer */
+.kn-bare{min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text)}
+.kn-topbar{display:flex;justify-content:space-between;align-items:center;padding:1.1rem clamp(1rem,4vw,3rem);background:transparent!important;position:static!important;box-shadow:none!important}
+.kn-topbar .kn-logo{font-family:var(--font-display);font-weight:var(--display-weight,800);font-size:1.35rem;color:var(--text)!important;text-decoration:none;display:flex;align-items:center;gap:.5rem}
+.kn-logo-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--accent));display:inline-block;box-shadow:0 4px 14px color-mix(in srgb,var(--primary) 35%,transparent)}
+.kn-topbar a.kn-link{color:var(--text)!important;font-weight:600;padding:.5rem 1rem;border-radius:999px;border:1px solid var(--border);background:var(--surface)}
+.kn-topbar a.kn-link:hover{border-color:var(--primary);text-decoration:none}
+
+/* ---------- landing ---------- */
+.kn-landing{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.5rem,4vw,4rem);align-items:center;
+  max-width:1200px;width:100%;margin:0 auto;padding:clamp(1rem,4vw,3rem)}
+.kn-landing h1{font-size:clamp(2.1rem,4.6vw,3.6rem);line-height:1.08;margin:0 0 1rem;color:var(--text)}
+.kn-landing h1 em{font-style:normal;background:linear-gradient(90deg,var(--primary),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kn-landing .kn-sub{font-size:1.08rem;color:var(--muted);margin:0 0 1.75rem;max-width:34ch}
+.kn-cta{display:flex;flex-wrap:wrap;gap:.75rem}
+.kn-cta .btn{padding:.85rem 1.4rem;font-size:1rem;border-radius:12px}
+.kn-btn-primary{background:var(--primary)!important;color:var(--on-primary)!important}
+.kn-btn-ghost{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important}
+
+/* ---------- animated explainer ---------- */
+.kn-scene{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:22px;box-shadow:0 30px 70px -20px color-mix(in srgb,var(--text) 30%,transparent);
+  padding:1.25rem;aspect-ratio:5/4;overflow:hidden;color:var(--text)}
+.kn-steps{display:flex;gap:.4rem;margin-bottom:1rem}
+.kn-step{flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.kn-step i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);transition:.3s}
+.kn-step i svg{width:20px;height:20px}
+.kn-step::after{content:"";display:block;width:100%;height:3px;border-radius:3px;background:var(--surface-2);background-image:linear-gradient(var(--primary),var(--primary));background-repeat:no-repeat;background-size:0 100%}
+.kn-step:nth-child(1)::after{animation:knBar 16s linear infinite 0s}
+.kn-step:nth-child(2)::after{animation:knBar 16s linear infinite 4s}
+.kn-step:nth-child(3)::after{animation:knBar 16s linear infinite 8s}
+.kn-step:nth-child(4)::after{animation:knBar 16s linear infinite 12s}
+.kn-step:nth-child(1) i{animation:knIcon 16s infinite 0s}
+.kn-step:nth-child(2) i{animation:knIcon 16s infinite 4s}
+.kn-step:nth-child(3) i{animation:knIcon 16s infinite 8s}
+.kn-step:nth-child(4) i{animation:knIcon 16s infinite 12s}
+@keyframes knBar{0%{background-size:0 100%}25%{background-size:100% 100%}26%,100%{background-size:0 100%}}
+@keyframes knIcon{0%,25%{background:var(--primary);color:var(--on-primary);transform:scale(1.08)}27%,100%{background:var(--surface-2);color:var(--muted);transform:none}}
+.kn-stage{position:absolute;inset:6.2rem 1.25rem 1.25rem}
+.kn-frame{position:absolute;inset:0;opacity:0;animation:knFrame 16s infinite}
+.kn-frame:nth-child(1){animation-delay:0s}
+@keyframes knFrame{0%{opacity:0;transform:translateY(10px)}3%,22%{opacity:1;transform:none}25%,100%{opacity:0;transform:translateY(-10px)}}
+.kn-ln{height:9px;border-radius:9px;background:var(--surface-2);margin:.4rem 0}
+.kn-ln.s{width:45%}.kn-ln.m{width:70%}.kn-ln.l{width:90%}
+/* frame 1: search + results */
+.kn-search{display:flex;align-items:center;gap:.6rem;border:2px solid var(--primary);border-radius:14px;padding:.7rem .9rem;background:var(--surface)}
+.kn-search svg{width:18px;height:18px;color:var(--primary);flex:none}
+.kn-typed{height:10px;border-radius:9px;background:var(--text);opacity:.75;width:0;animation:knType 16s steps(12) infinite}
+@keyframes knType{0%{width:0}10%,25%{width:55%}26%,100%{width:0}}
+.kn-results{display:grid;gap:.55rem;margin-top:.9rem}
+.kn-job{display:flex;align-items:center;gap:.7rem;padding:.65rem .8rem;border:1px solid var(--border);border-radius:12px;background:var(--surface);opacity:0;animation:knDrop 16s infinite}
+.kn-job b{width:30px;height:30px;border-radius:9px;flex:none;background:linear-gradient(135deg,var(--primary),var(--accent))}
+.kn-job div{flex:1}
+.kn-job .kn-pill{width:56px;height:18px;border-radius:999px;background:color-mix(in srgb,var(--success) 25%,var(--surface))}
+.kn-job:nth-child(1){animation-delay:.4s}.kn-job:nth-child(2){animation-delay:.7s}.kn-job:nth-child(3){animation-delay:1s}
+@keyframes knDrop{0%,8%{opacity:0;transform:translateY(12px)}12%,22%{opacity:1;transform:none}25%,100%{opacity:0}}
+/* frame 2: pipeline */
+.kn-board{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;height:100%}
+.kn-col{background:var(--surface-2);border-radius:12px;padding:.6rem;position:relative}
+.kn-col h6{margin:0 0 .5rem;font-size:.66rem;color:var(--muted);letter-spacing:.08em}
+.kn-mini{height:46px;border-radius:10px;background:var(--surface);border:1px solid var(--border);margin-bottom:.45rem}
+.kn-mover{position:absolute;top:2.1rem;left:.6rem;width:calc(100% - 1.2rem);height:46px;border-radius:10px;background:var(--surface);border:2px solid var(--primary);
+  box-shadow:0 10px 24px -8px color-mix(in srgb,var(--primary) 50%,transparent);animation:knMove 16s infinite 4s;z-index:2}
+@keyframes knMove{0%,5%{transform:none}12%,25%{transform:translateX(calc(200% + 1.2rem + 2px)) rotate(0)}8%{transform:translateX(100%) rotate(-3deg)}26%,100%{transform:none}}
+/* frame 3: tailor */
+.kn-docs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.7rem;height:100%}
+.kn-doc{background:#fff;border-radius:10px;padding:.8rem;box-shadow:0 8px 22px -8px rgba(0,0,0,.25);height:88%;border:1px solid #e3e3e3}
+.kn-doc .kn-ln{background:#e6e8ec}
+.kn-doc .kn-hl{background:color-mix(in srgb,var(--success) 55%,#fff);width:0;animation:knHl 16s infinite 8s}
+.kn-doc .kn-hl.b{animation-delay:8.4s}.kn-doc .kn-hl.c{animation-delay:8.8s}
+@keyframes knHl{0%,4%{width:0}10%,24%{width:85%}26%,100%{width:0}}
+.kn-arrow{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:var(--on-primary);animation:knSpin 16s infinite 8s}
+.kn-arrow svg{width:18px;height:18px}
+@keyframes knSpin{0%{transform:none}10%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}
+.kn-ring{width:58px;height:58px;border-radius:50%;margin:.6rem auto 0;display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#1c1c1c;
+  background:conic-gradient(var(--success) var(--p,0%),#e6e8ec 0);position:relative;animation:knRing 16s infinite 8s}
+.kn-ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
+.kn-ring span{position:relative}
+@property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
+@keyframes knRing{0%,4%{--p:0%}14%,24%{--p:92%}26%,100%{--p:0%}}
+/* frame 4: apply */
+.kn-send{display:grid;place-items:center;height:100%;position:relative}
+.kn-plane{width:70px;height:70px;color:var(--primary);animation:knFly 16s infinite 12s}
+@keyframes knFly{0%{transform:translate(-120px,40px) rotate(0);opacity:0}4%{opacity:1}12%{transform:translate(0,0) rotate(-8deg);opacity:1}16%,100%{transform:translate(160px,-120px) rotate(-20deg);opacity:0}}
+.kn-done{position:absolute;display:flex;align-items:center;gap:.5rem;padding:.7rem 1.2rem;border-radius:999px;background:var(--success);color:#fff;font-weight:800;
+  letter-spacing:.04em;opacity:0;animation:knPop 16s infinite 12s}
+.kn-done svg{width:20px;height:20px}
+@keyframes knPop{0%,14%{opacity:0;transform:scale(.5)}17%{opacity:1;transform:scale(1.1)}19%,23%{opacity:1;transform:scale(1)}25%,100%{opacity:0}}
+.kn-confetti i{position:absolute;width:8px;height:8px;border-radius:2px;opacity:0;animation:knConf 16s infinite 12s}
+.kn-confetti i:nth-child(1){left:30%;top:40%;background:var(--accent)}
+.kn-confetti i:nth-child(2){left:65%;top:35%;background:var(--primary);animation-delay:12.1s}
+.kn-confetti i:nth-child(3){left:45%;top:60%;background:var(--accent-2);animation-delay:12.2s}
+.kn-confetti i:nth-child(4){left:58%;top:62%;background:var(--success);animation-delay:12.15s}
+@keyframes knConf{0%,15%{opacity:0;transform:none}17%{opacity:1}24%{opacity:0;transform:translateY(-50px) rotate(220deg)}100%{opacity:0}}
+
+/* ---------- auth ---------- */
+.kn-auth{flex:1;display:grid;place-items:center;padding:1.5rem}
+.kn-auth-card{width:100%;max-width:410px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:2rem;
+  box-shadow:0 24px 60px -24px color-mix(in srgb,var(--text) 35%,transparent);animation:kn-fade .35s ease both}
+.kn-auth-card h1{font-size:1.6rem;text-align:center;margin:0 0 .3rem;color:var(--text)}
+.kn-auth-card .kn-sub{text-align:center;color:var(--muted);margin:0 0 1.4rem;font-size:.95rem}
+.kn-social-list{display:grid;gap:.55rem}
+.kn-social-list form{margin:0}
+.kn-social{width:100%;display:flex!important;align-items:center;justify-content:center;gap:.65rem;padding:.75rem 1rem!important;border-radius:12px!important;
+  font-weight:600!important;background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important}
+.kn-social:hover{border-color:var(--primary)!important;background:var(--surface-2)!important}
+.kn-social svg{width:20px;height:20px;flex:none}
+.kn-social--facebook{background:#1877f2!important;color:#fff!important;border-color:#1877f2!important}
+.kn-social--apple{background:#000!important;color:#fff!important;border-color:#000!important}
+.kn-social--twitter,.kn-social--twitter_oauth2{background:#0f1419!important;color:#fff!important;border-color:#0f1419!important}
+.kn-or{display:flex;align-items:center;gap:.75rem;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;margin:1.3rem 0}
+.kn-or::before,.kn-or::after{content:"";flex:1;height:1px;background:var(--border)}
+.kn-field{margin-bottom:.9rem}
+.kn-field label{font-size:.85rem;color:var(--text)}
+.kn-field input[type="checkbox"]{display:inline-block;width:auto}
+.kn-field .helptext,.kn-field .help-text{font-size:.76rem}
+.kn-field .helptext ul{margin:.2rem 0;padding-left:1rem}
+.kn-row{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.86rem;margin:.2rem 0 1rem}
+.kn-row label{display:flex;align-items:center;gap:.35rem;margin:0;font-weight:500}
+.kn-submit{width:100%;padding:.85rem!important;border-radius:12px!important;font-size:1rem!important;background:var(--primary)!important;color:var(--on-primary)!important}
+.kn-switch{text-align:center;margin:1.2rem 0 0;color:var(--muted);font-size:.92rem}
+.kn-switch a{font-weight:700;color:var(--primary)}
+.kn-errors{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:color-mix(in srgb,var(--danger) 80%,var(--text));border-radius:10px;padding:.7rem .9rem;font-size:.88rem;margin-bottom:1rem}
+.kn-errors ul{margin:0;padding-left:1rem}
+
+@media (max-width:880px){.kn-landing{grid-template-columns:1fr;text-align:center}.kn-landing .kn-sub{margin-inline:auto}.kn-cta{justify-content:center}.kn-scene{max-width:520px;margin:0 auto;width:100%}}
+@media (max-width:480px){.kn-scene{aspect-ratio:4/5}.kn-auth-card{padding:1.4rem}}
+@media (prefers-reduced-motion:reduce){.kn-frame{animation:none}.kn-frame:nth-child(3){opacity:1}.kn-frame *{animation:none!important}.kn-doc .kn-hl{width:85%}.kn-ring{--p:92%}}
+/* fix: scene timing (Find 0s, Track 4s, Tailor 8s, Apply 12s) */
+.kn-stage > .kn-frame{animation:knFrame 16s infinite both}
+.kn-stage > .kn-frame:nth-child(1){animation-delay:0s}
+.kn-stage > .kn-frame:nth-child(2){animation-delay:4s}
+.kn-stage > .kn-frame:nth-child(3){animation-delay:8s}
+.kn-stage > .kn-frame:nth-child(4){animation-delay:12s}

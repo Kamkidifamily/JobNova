@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Email outbox{% endblock %}
+{% block content %}
+<div class="page-header"><div><p class="eyebrow">Admin</p><h1>Email outbox</h1>
+  <p class="lead">Every email KaziNova tried to send, including password resets. Open one to copy its link and send it to the user yourself.</p></div>
+  <a class="btn btn-secondary" href="{% url 'staffdesk:users' %}">Back to users</a></div>
+<div class="kn-chips" style="display:flex;gap:.5rem;margin-bottom:1rem">
+  <a class="btn btn-sm {% if f %}btn-secondary{% endif %}" href="?">All</a>
+  <a class="btn btn-sm {% if f != 'reset' %}btn-secondary{% endif %}" href="?f=reset">Password resets</a></div>
+<table><thead><tr><th>When</th><th>To</th><th>Subject</th><th>Status</th><th></th></tr></thead><tbody>
+{% for m in page %}<tr><td>{{ m.created|date:"j M Y H:i" }}</td><td>{{ m.to }}</td><td>{{ m.subject }}</td>
+  <td>{% if m.delivered %}<span class="badge badge-success">Delivered</span>{% else %}<span class="badge badge-warning" title="{{ m.error }}">Not delivered</span>{% endif %}</td>
+  <td><a class="btn btn-sm" href="{% url 'staffdesk:outbox_detail' m.pk %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Nothing yet. When someone uses "Forgot password?", the email appears here.</td></tr>{% endfor %}
+</tbody></table>
+{% if page.has_other_pages %}<div class="pagination">{% if page.has_previous %}<a href="?f={{ f }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<span class="current">{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?f={{ f }}&page={{ page.next_page_number }}">Next</a>{% endif %}</div>{% endif %}
+{% endblock %}

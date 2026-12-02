@@ -1,0 +1,126 @@
+from datetime import timedelta
+
+from django.apps import apps
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import user_passes_test
+from django.db.models import Count, Q
+from django.db.models.functions import TruncDate
+from django.http import JsonResponse
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
+
+from .checks import db_ok, health, last_sync
+from .models import OpsEvent, OpsSettings
+
+staff_only = user_passes_test(lambda u: u.is_active and u.is_staff, login_url="/admin/login/")
+FAIL_WORDS = ("Could not", "refused", "Check failed", "Private", "could not be found", "not a web page", "Too many")
+
+
+@never_cache
+@staff_only
+def hub(request):
+    U = get_user_model()
+    now = timezone.now()
+    users = U.objects.all()
+    stats = [
+        ("Total users", users.count(), "/staff/users/" if apps.is_installed("staffdesk") else ""),
+        ("Active today", users.filter(last_login__gte=now - timedelta(hours=24)).count(), "/staff/users/?f=online" if apps.is_installed("staffdesk") else ""),
+        ("Active this week", users.filter(last_login__gte=now - timedelta(days=7)).count(), ""),
+        ("New this week", users.filter(date_joined__gte=now - timedelta(days=7)).count(), "/staff/users/?f=new" if apps.is_installed("staffdesk") else ""),
+        ("Errors (24h)", OpsEvent.objects.filter(kind="error", created__gte=now - timedelta(hours=24)).count(), "#errors"),
+        ("Failed sign-ins (24h)", OpsEvent.objects.filter(kind="security", message__startswith="Failed", created__gte=now - timedelta(hours=24)).count(), "#security"),
+    ]
+    if apps.is_installed("jobsites"):
+        from jobsites.models import SiteListing
+        stats.append(("Openings found today", SiteListing.objects.filter(found_at__gte=now - timedelta(hours=24)).count(), "/job-sites/?tab=sites"))
+    if apps.is_installed("staffdesk"):
+        from staffdesk.models import OutboxEmail
+        stats.append(("Emails not delivered", OutboxEmail.objects.filter(delivered=False).count(), "/staff/outbox/"))
+
+    start = (now - timedelta(days=29)).date()
+    raw = dict(users.filter(date_joined__date__gte=start).annotate(d=TruncDate("date_joined"))
+               .values_list("d").annotate(n=Count("id")).values_list("d", "n"))
+    days = [start + timedelta(days=i) for i in range(30)]
+    peak = max([raw.get(d, 0) for d in days] + [1])
+    chart = [{"d": d, "n": raw.get(d, 0), "h": max(3, int(raw.get(d, 0) * 100 / peak))} for d in days]
+
+    failing = []
+    if apps.is_installed("jobsites"):
+        from jobsites.models import JobSite
+        q = Q()
+        for w in FAIL_WORDS:
+            q |= Q(last_status__icontains=w)
+        failing = JobSite.objects.filter(q).order_by("name")[:15]
+
+    admin_log = []
+    if apps.is_installed("django.contrib.admin"):
+        from django.contrib.admin.models import LogEntry
+        admin_log = LogEntry.objects.select_related("user", "content_type")[:8]
+
+    return render(request, "kn_ops/hub.html", {
+        "s": OpsSettings.get(), "stats": stats, "chart": chart, "health": health(),
+        "failing": failing, "admin_log": admin_log,
+        "errors": OpsEvent.objects.filter(kind="error")[:10],
+        "security": OpsEvent.objects.filter(kind="security")[:10],
+        "ops_log": OpsEvent.objects.filter(kind="admin")[:10],
+        "newest": users.order_by("-date_joined")[:6],
+        "has_staffdesk": apps.is_installed("staffdesk"), "has_jobsites": apps.is_installed("jobsites"),
+        "levels": OpsSettings.LEVELS,
+    })
+
+
+@staff_only
+@require_POST
+def maintenance(request):
+    s = OpsSettings.objects.get_or_create(pk=1)[0]
+    s.maintenance = request.POST.get("on") == "1"
+    msg = request.POST.get("message", "").strip()[:300]
+    if msg:
+        s.maintenance_message = msg
+    s.updated_by = request.user.get_username()
+    s.save()
+    OpsEvent.record("admin", "Maintenance mode turned %s" % ("ON" if s.maintenance else "OFF"), request)
+    messages.success(request, "Maintenance mode is now %s." % ("ON - visitors see the maintenance page" if s.maintenance else "OFF"))
+    return redirect("kn_ops:hub")
+
+
+@staff_only
+@require_POST
+def announce(request):
+    s = OpsSettings.objects.get_or_create(pk=1)[0]
+    s.announcement = "" if request.POST.get("clear") else request.POST.get("text", "").strip()[:300]
+    lvl = request.POST.get("level", "info")
+    s.announcement_level = lvl if lvl in dict(OpsSettings.LEVELS) else "info"
+    s.updated_by = request.user.get_username()
+    s.save()
+    OpsEvent.record("admin", "Announcement %s" % ("cleared" if not s.announcement else "set: " + s.announcement[:120]), request)
+    messages.success(request, "Announcement %s." % ("removed" if not s.announcement else "published"))
+    return redirect("kn_ops:hub")
+
+
+@staff_only
+@require_POST
+def clear_errors(request):
+    n = OpsEvent.objects.filter(kind="error").delete()[0]
+    OpsEvent.record("admin", "Cleared %d error records" % n, request)
+    return redirect("kn_ops:hub")
+
+
+@never_cache
+def status(request):
+    s = OpsSettings.get()
+    ok = db_ok()
+    return render(request, "kn_ops/status.html", {"s": s, "db": ok, "sync": last_sync(),
+                                                   "state": "maintenance" if s.maintenance else ("ok" if ok else "down")},
+                  status=200 if ok else 503)
+
+
+@never_cache
+def healthz(request):
+    ok = db_ok()
+    return JsonResponse({"status": "ok" if ok else "error", "database": ok,
+                         "maintenance": OpsSettings.get().maintenance, "time": timezone.now().isoformat()},
+                        status=200 if ok else 503)

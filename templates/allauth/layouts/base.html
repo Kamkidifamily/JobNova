@@ -1,0 +1,32 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="ocean-sunset">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block head_title %}Account{% endblock %} - KaziNova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&family=Libre+Franklin:wght@400;500;600;700&family=DM+Serif+Display&family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap">
+<link rel="stylesheet" href="{% static 'kazinova/ui.css' %}">
+<link rel="stylesheet" href="{% static 'kazinova/ui-step1.css' %}">
+<link rel="stylesheet" href="{% static 'kazinova/ui-step2.css' %}">
+<link rel="stylesheet" href="{% static 'kazinova/responsive.css' %}">
+<link rel="stylesheet" href="{% static 'kazinova/account.css' %}">
+<script src="{% static 'kazinova/theme.js' %}"></script>
+<script src="{% static 'kazinova/contrast.js' %}" defer></script>
+{% block extra_head %}{% endblock %}
+</head>
+<body class="kn-bare kn-acct">
+<header class="kn-topbar">
+  <a class="kn-logo" href="/"><span class="kn-logo-mark"></span>KaziNova</a>
+  {% if user.is_authenticated %}<a class="kn-link" href="/">&larr; Back to dashboard</a>{% endif %}
+</header>
+{% block body %}
+<main class="kn-acct-main">
+  {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  <div class="kn-acct-card">{% block content %}{% endblock %}</div>
+</main>
+{% endblock %}
+{% block extra_body %}{% endblock %}
+</body>
+</html>
