@@ -1,4 +1,4 @@
-name: KaziNova job sync
+﻿name: KaziNova job sync
 
 on:
   schedule:
@@ -40,8 +40,15 @@ jobs:
         run: python manage.py scan_jobsites || echo "::warning::scan_jobsites failed or is not installed"
 
       - name: Fetch jobs from job APIs
-        run: python manage.py sync_jobs || echo "::warning::sync_jobs failed or is not installed"
+        run: python manage.py sync_jobs || echo "::warning::sync_jobs failed or is not installed" - name: Remove expired and stale jobs
+
+   run: |
+
+     python manage.py kn_clean_jobs || echo "::warning::kn_clean_jobs failed or is not installed"
+
+
 
       - name: Summary
         run: |
           python manage.py shell -c "from django.apps import apps; M=[m for m in apps.get_models() if m.__name__ in ('Job','JobPosting','Opportunity','SiteListing')]; [print(m.__name__, m.objects.count()) for m in M]"
+
