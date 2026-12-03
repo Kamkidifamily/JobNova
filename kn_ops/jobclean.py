@@ -33,21 +33,58 @@ SKIP = {"auth", "admin", "contenttypes", "sessions", "sites", "account", "social
         "kn_ops", "staffdesk"}
 
 
+ROLE = re.compile(
+    r"\b(officer|manager|engineer|developer|programmer|analyst|assistant|associate|intern(ship)?|consultant|specialist|coordinator|"
+    r"accountant|auditor|driver|nurse|doctor|clinician|pharmacist|teacher|tutor|lecturer|trainer|technician|director|head|lead|chief|"
+    r"executive|clerk|administrator|admin|supervisor|advisor|adviser|designer|architect|scientist|researcher|writer|editor|"
+    r"cashier|sales|marketer|marketing|representative|rep|agent|attendant|operator|mechanic|electrician|plumber|chef|cook|waiter|"
+    r"receptionist|secretary|planner|strategist|economist|lawyer|advocate|paralegal|counsel|surveyor|inspector|controller|"
+    r"buyer|procurement|logistics|storekeeper|guard|cleaner|caregiver|therapist|psychologist|counsellor|counselor|"
+    r"volunteer|fellow|fellowship|graduate trainee|trainee|apprentice|attachment|tester|qa|devops|sre|support|"
+    r"partner|principal|president|vp|cto|ceo|cfo|coo|hr|recruiter|banker|teller|underwriter|actuary|statistician|"
+    r"photographer|videographer|journalist|reporter|producer|animator|artist|translator|interpreter|pilot|"
+    r"farm|agronomist|veterinar\w*|midwife|medical|clinical|laboratory|lab|mentor|facilitator|instructor|"
+    r"position|vacancy|role|job opening)\b", re.I)
+INFO = re.compile(
+    r"\b(application process|how to apply|apply process|hiring process|recruitment process|interview (process|tips)|"
+    r"benefits|perks|culture|our (values|story|people|teams?|offices?|locations?)|life at|working at|why (join|work)|"
+    r"join (us|our team)|work (with|for) us|meet (the|our) team|students?( and graduates)?|graduates?( programmes?)?|"
+    r"early careers?|career (areas|paths?|tips|advice|fair|events?|resources|guide)|diversity|inclusion|equal opportunit|"
+    r"faqs?|frequently asked|talent (community|network|pool)|job alerts?|saved jobs|my applications|candidate (portal|home|login)|"
+    r"privacy|cookie|terms|accessibility|sitemap|press|investors?|newsroom|events|webinars?|blog|news|stories)\b", re.I)
+TAIL = re.compile(r"\b(careers?|jobs|vacancies|opportunities|recruitment|hiring)\s*$", re.I)
+JOB_PATH = re.compile(
+    r"/(jobs?|vacanc(y|ies)|positions?|openings?|postings?|listings?|requisitions?|roles?|opportunit(y|ies)|careers?/job|job-details?|jobdetails?)"
+    r"/[^/?#]*(\d|-[a-z0-9]+-)[^/?#]*", re.I)
+JOB_QUERY = ("job_id", "jobid", "job", "id", "req", "reqid", "requisitionid", "filters[job_id]", "gh_jid", "lever-source", "vacancyid")
+
+
+def looks_like_job_url(url):
+    p = urlparse(url or "")
+    if JOB_PATH.search(p.path):
+        return True
+    q = {k.lower() for k in parse_qs(p.query)}
+    return any(k in q for k in JOB_QUERY)
+
+
 def is_junk(title, url=""):
+    """True for anything that is not an individual job advert (navigation, info pages, category pages...)."""
     t = " ".join((title or "").split())
-    if len(re.findall(r"[A-Za-z]", t)) < 4:
+    if len(re.findall(r"[A-Za-z]", t)) < 4 or len(t) > 160:
         return True
-    if URLISH.search(t) or GENERIC.match(t) or PAGEISH.search(t):
+    if URLISH.search(t) or GENERIC.match(t) or PAGEISH.search(t) or INFO.search(t):
         return True
+    p = urlparse(url or "")
     if url:
-        p = urlparse(url)
-        segs = [s for s in p.path.split("/") if s]
         q = parse_qs(p.query)
-        if BAD_PATH.search(p.path) or "page" in q or "q" in q or "search" in q:
+        if BAD_PATH.search(p.path) or "page" in q or "q" in q or "search" in q or INFO.search(p.path.replace("-", " ").replace("_", " ")):
             return True
-        if not segs and not p.query:
-            return True  # a site's home page, not a job
-    return False
+        if not [s for s in p.path.split("/") if s] and not p.query:
+            return True
+    if TAIL.search(t) and not ROLE.search(TAIL.sub("", t)):
+        return True  # "IBM Careers", "Finance jobs"
+    # must positively look like a job: a role word in the title, or a job-detail link
+    return not (ROLE.search(t) or looks_like_job_url(url))
 
 
 def _field(M, names, types):

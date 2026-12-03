@@ -1,5 +1,6 @@
 /* KaziNova (admins only): adds a Delete button to every job card the server recognises. */
 (function () {
+  if (window.__knAdminJobs) return; window.__knAdminJobs = 1; /* never load twice */
   function csrf() {
     var i = document.querySelector('input[name="csrfmiddlewaretoken"]');
     if (i) return i.value;
@@ -15,13 +16,19 @@
       var c = a.closest(SEL);
       if (!c || c === document.body || c.closest(".kn-src-panel")) return;
       while (c.parentElement && c.parentElement.closest(SEL) && c.parentElement.querySelectorAll("a[href]").length === c.querySelectorAll("a[href]").length) c = c.parentElement.closest(SEL);
-      if (done.has(c) || list.indexOf(c) > -1 || c.querySelectorAll("a[href]").length > 12) return;
+      if (done.has(c) || c.closest(".kn-has-adm") || list.indexOf(c) > -1 || c.querySelectorAll("a[href]").length > 12) return;
       list.push(c);
     });
     return list;
   }
+  var shown = {};
   function addBtn(card, job) {
     done.add(card);
+    var key = job.kind + ":" + job.id;
+    /* one button per card and per job: skip if this card, a parent or a child already has one */
+    if (card.querySelector(".kn-adm") || (card.parentElement && card.parentElement.closest(".kn-has-adm")) || shown[key] === card) return;
+    card.querySelectorAll(".kn-has-adm").forEach(function (c) { c.classList.remove("kn-has-adm"); c.querySelectorAll(".kn-adm").forEach(function (b) { b.remove(); }); });
+    card.classList.add("kn-has-adm"); shown[key] = card;
     var b = document.createElement("button");
     b.type = "button"; b.className = "btn btn-danger btn-sm kn-adm";
     b.textContent = "Delete"; b.title = "Admin: delete this job for everyone";
@@ -39,6 +46,9 @@
           setTimeout(function () { card.remove(); }, 320);
         })
         .catch(function () { b.disabled = false; b.textContent = "Delete"; alert("Could not delete this job."); });
+    });
+    card.querySelectorAll("button, a, input[type=submit]").forEach(function (x) {
+      if (x !== b && !x.classList.contains("kn-adm") && /^\s*(delete|remove)\s*(job)?\s*$/i.test(x.textContent || x.value || "") && x.closest("form[action*='delete'], form[action*='remove']") && !x.closest("form[action*='job-sites/'][action$='/delete/']")) x.closest("form").style.display = "none";
     });
     var spot = card.querySelector(".actions, .side, .card-footer") || card;
     if (card.tagName === "TR") { var td = document.createElement("td"); td.appendChild(b); card.appendChild(td); } else spot.appendChild(b);
