@@ -5,7 +5,7 @@ Runs on deploy, from the GitHub job-sync workflow, and at most once an hour in t
 import logging
 import re
 import threading
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from urllib.parse import parse_qs, urlparse
 
 from django.apps import apps
@@ -29,6 +29,9 @@ BAD_PATH = re.compile(r"/(category|categories|tag|tags|page|search|location|loca
 DEADLINE_NAMES = ["deadline", "closing_date", "close_date", "closes_at", "closes_on", "expires_at", "expiry_date",
                   "expiration_date", "application_deadline", "apply_by", "due_date", "valid_through", "end_date"]
 ACTIVE_NAMES = ["is_active", "active", "is_open", "open", "published", "is_published", "visible"]
+POSTED_NAMES = ["posted_at", "posted_on", "posted_date", "created_at", "created_on",
+                "created", "date_posted", "discovered_at", "found_at"]
+MAX_AGE_DAYS = 28
 SKIP = {"auth", "admin", "contenttypes", "sessions", "sites", "account", "socialaccount", "mfa", "usersessions",
         "kn_ops", "staffdesk"}
 
@@ -148,48 +151,27 @@ def clean(dry=False):
         qs = M._default_manager.all()
         # 1. navigation links that slipped in as "jobs" (never touch a user's own pasted links)
         if not owned:
-            ids = [o.pk for o in qs.only("pk", tf.name, *( [uf.name] if uf else [])).iterator()
+            ids = [o.pk for o in qs.only("pk", tf.name, *([uf.name] if uf else [])).iterator()
                    if is_junk(getattr(o, tf.name), getattr(o, uf.name) if uf else "")]
             report["junk"] += len(ids)
             if ids and not dry:
                 for i in range(0, len(ids), 500):
                     M._default_manager.filter(pk__in=ids[i:i + 500]).delete()
-        # 2. deadline passed OR job older than 28 days
 
-from datetime import timedelta
+        # 2. deadline passed OR job older than MAX_AGE_DAYS
+        conds = models.Q()
+        if df is not None:
+            cut = start if isinstance(df, models.DateTimeField) else today
+            conds |= models.Q(**{df.name + "__lt": cut})
+        posted_field = _field(M, POSTED_NAMES, (models.DateField, models.DateTimeField))
+        if posted_field is not None:
+            age_cutoff = today - timedelta(days=MAX_AGE_DAYS)
+            lookup = "__date__lt" if isinstance(posted_field, models.DateTimeField) else "__lt"
+            conds |= models.Q(**{posted_field.name + lookup: age_cutoff})
+        if not conds:
+            continue  # model has neither a deadline nor a posted date, nothing to expire
+        expired = M._default_manager.filter(conds)
 
-cut = start if isinstance(df, models.DateTimeField) else today
-
-deadline_expired = M._default_manager.filter(
-    **{df.name + "__lt": cut}
-)
-
-# Find a posting/discovery date field
-posted_field = _field(
-    M,
-    ["posted_at", "posted_on", "posted_date",
-     "created_at", "created_on",
-     "created", "date_posted",
-     "discovered_at", "found_at"],
-    (models.DateField, models.DateTimeField)
-)
-
-if posted_field:
-    age_cutoff = today - timedelta(days=28)
-
-    if isinstance(posted_field, models.DateTimeField):
-        old_jobs = M._default_manager.filter(
-            **{posted_field.name + "__date__lt": age_cutoff}
-        )
-    else:
-        old_jobs = M._default_manager.filter(
-            **{posted_field.name + "__lt": age_cutoff}
-        )
-
-    expired = (deadline_expired | old_jobs).distinct()
-
-else:
-    expired = deadline_expired
         act = _field(M, ACTIVE_NAMES, (models.BooleanField,))
         for o in expired.iterator():
             if not owned and _referenced(o):
