@@ -12,4 +12,6 @@
 <link rel="stylesheet" href="{% static 'kazinova/responsive.css' %}">
 <script src="{% static 'kazinova/responsive.js' %}" defer></script>
 <script src="{% static 'kazinova/once.js' %}" defer></script>
+<script src="{% static 'kazinova/cvfill.js' %}" defer></script>
+<script src="{% static 'kazinova/wait.js' %}" defer></script>
 </head><body><main class="simple-auth"><section class="auth-card"><a class="brand dark" href="{% url 'landing' %}"><span class="brand-mark">K</span><span>KaziNova</span></a><span class="eyebrow">Secure account recovery</span><h2>Enter your six-digit code</h2><p>The code expires after 10 minutes and can be tried no more than five times.</p>{% if messages %}{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}{% endif %}<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn primary full">Change password securely</button></form><div class="auth-split"><a href="{% url 'sms_recovery_request' %}">Request another code</a><a href="{% url 'account_login' %}">Cancel</a></div></section></main></body></html>

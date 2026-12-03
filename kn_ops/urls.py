@@ -4,6 +4,7 @@ from . import views
 
 app_name = "kn_ops"
 urlpatterns = [
+    path("kn/cv-parse/", views.cv_parse, name="cv_parse"),
     path("staff/", views.hub, name="hub"),
     path("staff/ops/maintenance/", views.maintenance, name="maintenance"),
     path("staff/ops/announce/", views.announce, name="announce"),
