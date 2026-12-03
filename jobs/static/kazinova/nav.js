@@ -60,13 +60,14 @@
     a.removeAttribute("aria-current");
     var hadIcon = !!a.querySelector("svg, i, img");
     while (a.firstChild) a.removeChild(a.firstChild);
-    a.innerHTML = (hadIcon ? GLOBE + " " : "") + "<span>Job sites</span>";
+    a.innerHTML = (hadIcon ? GLOBE + " " : "") + "<span>Add jobs &amp; links</span>";
     if (here) { a.classList.add("active"); a.setAttribute("aria-current", "page"); }
     item.parentNode.insertBefore(clone, item.nextSibling);
   }
   function run() {
     var s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
     try { flatten(); } catch (e) {}
+    try { addJobSites(); } catch (e) {}
     
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();

@@ -24,7 +24,7 @@
   function dedupe(s) {
     var seen = {};
     Array.prototype.slice.call(s.querySelectorAll("a")).forEach(function (a) {
-      var key = (a.textContent || "").replace(/[^\w ]/g, "").trim().toLowerCase();
+      var key = (a.getAttribute("href") || "").split("#")[0].split("?")[0].replace(/\/+$/, "");
       if (!key) return;
       if (seen[key]) {
         var keep = seen[key], hasIcon = function (x) { return !!x.querySelector("svg, i, img") || /^[^\w\s]/.test(x.textContent.trim()); };
