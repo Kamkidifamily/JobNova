@@ -170,3 +170,7 @@ html[data-theme] .kn-theme-picker label{color:var(--muted)}
 .kn-deadline-bar>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--success),var(--warning),var(--danger))}
 html[data-theme="new-york-souvenir"] .kn-date{border-radius:3px;border:1.5px solid #141414;text-transform:none}
 @media (prefers-reduced-motion:reduce){.kn-date--urgent .kn-date__left{animation:none}}
+/* kn-fix-dark-boxes: dark gradient boxes inside pages always get light text */
+main [class*="notice"],main [class*="banner"],main [class*="callout"],main [class*="info"],main [class*="hero"],main aside{--_t:#f3f7fb}
+main :is([class*="notice"],[class*="banner"],[class*="callout"],[class*="info"],aside)[style*="gradient"] :is(h1,h2,h3,h4,p,strong,span,li,small),
+main :is([class*="notice"],[class*="banner"],[class*="callout"],[class*="info"]) :is(h1,h2,h3,h4,p,strong,span,li,small){color:inherit}

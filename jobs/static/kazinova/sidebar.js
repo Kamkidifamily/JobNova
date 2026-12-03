@@ -1,3 +1,9 @@
+function knFindSide() {
+  var c = Array.prototype.filter.call(document.querySelectorAll(".sidebar, .side-nav, aside"), function (el) {
+    return !el.closest("main .card, main section, .kn-scene, form") && el.querySelectorAll("a[href]").length >= 3;
+  });
+  return c[0] || null;
+}
 /* KaziNova sidebar v2: a single toggle that is always visible.
    Phones/tablets: opens the menu as a side panel. Desktop: collapses/expands the sidebar (remembered). */
 (function () {
@@ -50,7 +56,7 @@
     });
   }
   function init() {
-    side = document.querySelector("aside, .sidebar, .side-nav");
+    side = knFindSide();
     if (!side || side.closest(".kn-scene") || document.querySelector(".kn-nav-toggle")) return;
     document.querySelectorAll(".kn-menu-btn, .kn-scrim, .kn-nav-close").forEach(function (e) { e.remove(); });
     side.id = side.id || "kn-sidebar";

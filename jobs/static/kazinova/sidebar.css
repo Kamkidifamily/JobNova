@@ -45,3 +45,7 @@
 @media (max-height:480px) and (orientation:landscape){html body aside,html body .sidebar{width:min(60vw,300px)!important}body.kn-nav-open .kn-nav-toggle{left:calc(min(60vw,300px) - 52px)}}
 @media (prefers-reduced-motion:reduce){html body aside,html body .sidebar,.kn-nav-toggle{transition:none!important}}
 @media print{.kn-nav-toggle{display:none!important}}
+
+/* kn-fix-inline-aside: info boxes that use <aside> are NOT the sidebar */
+main aside,.content aside,section aside,.card aside{position:static!important;transform:none!important;visibility:visible!important;width:auto!important;max-width:none!important;height:auto!important;z-index:auto!important;box-shadow:none!important;display:block!important}
+body.kn-nav-collapsed main aside{display:block!important}

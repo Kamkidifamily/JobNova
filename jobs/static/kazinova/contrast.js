@@ -14,7 +14,7 @@
   function bgOf(el) {
     while (el && el.nodeType === 1) {
       var cs = getComputedStyle(el);
-      if (cs.backgroundImage && cs.backgroundImage !== "none" && el !== document.body && el !== document.documentElement) return null;
+      if (cs.backgroundImage && cs.backgroundImage !== "none" && el !== document.body && el !== document.documentElement) { var g = rgba((cs.backgroundImage.match(/rgba?\([^)]+\)/) || [])[0]); if (g) return g; }
       var c = rgba(cs.backgroundColor);
       if (c && c[3] >= 0.5) return c;
       el = el.parentElement;
