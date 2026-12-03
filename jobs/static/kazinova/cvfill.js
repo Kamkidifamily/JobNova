@@ -98,6 +98,12 @@
     var scope = form;
     if (fields(form).filter(function (e) { return keyFor(e); }).length < 2) scope = document.querySelector("main") || document.body;
     var s = status(input);
+    var tf = input.form; /* kn-template-form */
+    if (tf && tf.querySelector('[name*="layout"],[name*="accent"],[name*="instruction"]')) {
+      s.className = "kn-cv-status ok";
+      s.textContent = /\.(pdf|docx)$/i.test(f.name) ? "When you save, your Career profile will be filled from this CV (empty fields only)." : "Upload a PDF or .docx to fill your Career profile automatically.";
+      return;
+    }
     if (!/\.(pdf|docx)$/i.test(f.name)) {
       s.className = "kn-cv-status err";
       s.textContent = /\.doc$/i.test(f.name) ? "Old .doc files can't be read. In Word use File > Save As > .docx." : "Auto-fill works with PDF or Word (.docx) files.";
