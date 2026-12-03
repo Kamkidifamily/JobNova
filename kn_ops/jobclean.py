@@ -154,11 +154,42 @@ def clean(dry=False):
             if ids and not dry:
                 for i in range(0, len(ids), 500):
                     M._default_manager.filter(pk__in=ids[i:i + 500]).delete()
-        # 2. deadline passed
-        if df is None:
-            continue
-        cut = start if isinstance(df, models.DateTimeField) else today
-        expired = M._default_manager.filter(**{df.name + "__lt": cut})
+        # 2. deadline passed OR job older than 28 days
+
+from datetime import timedelta
+
+cut = start if isinstance(df, models.DateTimeField) else today
+
+deadline_expired = M._default_manager.filter(
+    **{df.name + "__lt": cut}
+)
+
+# Find a posting/discovery date field
+posted_field = _field(
+    M,
+    ["posted_at", "posted_on", "posted_date",
+     "created_at", "created_on",
+     "created", "date_posted",
+     "discovered_at", "found_at"],
+    (models.DateField, models.DateTimeField)
+)
+
+if posted_field:
+    age_cutoff = today - timedelta(days=28)
+
+    if isinstance(posted_field, models.DateTimeField):
+        old_jobs = M._default_manager.filter(
+            **{posted_field.name + "__date__lt": age_cutoff}
+        )
+    else:
+        old_jobs = M._default_manager.filter(
+            **{posted_field.name + "__lt": age_cutoff}
+        )
+
+    expired = (deadline_expired | old_jobs).distinct()
+
+else:
+    expired = deadline_expired
         act = _field(M, ACTIVE_NAMES, (models.BooleanField,))
         for o in expired.iterator():
             if not owned and _referenced(o):
