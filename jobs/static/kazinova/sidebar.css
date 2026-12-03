@@ -1,4 +1,24 @@
-/* KaziNova sidebar: off-canvas side panel on tablets/phones, fixed column on desktop */
+/* KaziNova sidebar v2 - one toggle, always visible, every screen */
+.kn-nav-toggle{position:fixed!important;z-index:1300!important;top:calc(.65rem + env(safe-area-inset-top));left:calc(.65rem + env(safe-area-inset-left));
+  width:44px;height:44px;min-height:44px!important;padding:0!important;margin:0!important;display:inline-flex!important;align-items:center;justify-content:center;
+  border-radius:12px!important;background:var(--nav-bg,#0b2545)!important;color:var(--nav-text,#fff)!important;border:1px solid rgba(255,255,255,.18)!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer;transition:left .28s ease,background .15s,transform .1s}
+.kn-nav-toggle:hover{filter:brightness(1.12)}
+.kn-nav-toggle:active{transform:scale(.96)}
+.kn-nav-toggle:focus-visible{outline:3px solid var(--accent-2,#ffb347);outline-offset:2px}
+.kn-nav-toggle svg{width:22px;height:22px}
+.kn-nav-close{display:none!important}
+[data-kn-menu]{display:none!important}
+
+/* ---------- desktop / laptop: collapsible column ---------- */
+@media (min-width:1025px){
+  body.kn-side-ready:not(.kn-nav-collapsed) .kn-nav-toggle{left:calc(var(--kn-side-w,260px) - 52px)}
+  body.kn-nav-collapsed aside,body.kn-nav-collapsed .sidebar,body.kn-nav-collapsed .side-nav{display:none!important}
+  body.kn-nav-collapsed .app-shell,body.kn-nav-collapsed .layout,body.kn-nav-collapsed .wrapper{grid-template-columns:minmax(0,1fr)!important}
+  body.kn-nav-collapsed main,body.kn-nav-collapsed .main,body.kn-nav-collapsed .content{margin-left:0!important;padding-top:calc(3.6rem + env(safe-area-inset-top))!important}
+}
+
+/* ---------- tablets & phones: slide-in side panel ---------- */
 @media (max-width:1024px){
   html body .app-shell,html body .layout,html body .wrapper{display:block!important}
   html body aside,html body .sidebar,html body .side-nav{
@@ -6,31 +26,22 @@
     width:min(86vw,320px)!important;max-width:320px!important;height:100dvh!important;margin:0!important;
     display:flex!important;flex-direction:column!important;overflow-y:auto!important;overscroll-behavior:contain;
     z-index:1200!important;transform:translateX(-105%)!important;visibility:hidden;
-    transition:transform .28s ease,visibility 0s linear .28s!important;box-shadow:none!important;
-    padding:calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left))!important}
+    transition:transform .28s ease,visibility 0s linear .28s!important;
+    padding:calc(4rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left))!important}
   html body.kn-nav-open aside,html body.kn-nav-open .sidebar,html body.kn-nav-open .side-nav{
     transform:none!important;visibility:visible;transition:transform .28s ease,visibility 0s!important;
     box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 0 40px rgba(0,0,0,.35)!important}
-  html body.kn-nav-open{overflow:hidden!important;touch-action:none}
-  html body.kn-nav-open aside{touch-action:pan-y}
-  .kn-nav-close{display:inline-flex!important;position:absolute;top:calc(.75rem + env(safe-area-inset-top));right:.75rem;width:40px;height:40px;
-    align-items:center;justify-content:center;border-radius:12px;padding:0!important;min-height:0!important;
-    background:rgba(255,255,255,.1)!important;color:var(--nav-text,#fff)!important;border:1px solid rgba(255,255,255,.18)!important;z-index:2}
-  .kn-nav-close svg{width:20px;height:20px}
+  body.kn-nav-open .kn-nav-toggle{left:calc(min(86vw,320px) - 52px)}
+  html body.kn-nav-open{overflow:hidden!important}
   aside nav,aside ul,.sidebar nav,.sidebar ul{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;overflow:visible!important;width:100%!important}
   aside a,.sidebar a{white-space:normal!important}
   main,.main,.content{width:100%!important;max-width:100%!important;margin-left:0!important}
-}
-@media (min-width:1025px){
-  .kn-nav-close,.kn-nav-scrim{display:none!important}
-}
-.kn-nav-scrim{display:none}
-@media (max-width:1024px){
+  body.kn-side-ready>header,body.kn-side-ready .topbar,body.kn-side-ready .navbar,body.kn-side-ready .site-header{padding-left:calc(4rem + env(safe-area-inset-left))!important}
+  body.kn-side-ready main,body.kn-side-ready .main{padding-top:max(var(--kn-main-pt,0px),calc(3.6rem + env(safe-area-inset-top)))!important}
   .kn-nav-scrim{display:block;position:fixed;inset:0;z-index:1199;background:transparent;pointer-events:none}
   body.kn-nav-open .kn-nav-scrim{pointer-events:auto}
 }
-/* very narrow phones (Galaxy Fold 280px) */
-@media (max-width:340px){ html body aside,html body .sidebar{width:92vw!important} }
-/* short landscape phones */
-@media (max-height:480px) and (orientation:landscape){ html body aside,html body .sidebar{width:min(60vw,300px)!important} }
-@media (prefers-reduced-motion:reduce){ html body aside,html body .sidebar{transition:none!important} }
+@media (max-width:340px){html body aside,html body .sidebar{width:92vw!important}body.kn-nav-open .kn-nav-toggle{left:calc(92vw - 52px)}}
+@media (max-height:480px) and (orientation:landscape){html body aside,html body .sidebar{width:min(60vw,300px)!important}body.kn-nav-open .kn-nav-toggle{left:calc(min(60vw,300px) - 52px)}}
+@media (prefers-reduced-motion:reduce){html body aside,html body .sidebar,.kn-nav-toggle{transition:none!important}}
+@media print{.kn-nav-toggle{display:none!important}}

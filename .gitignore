@@ -16,3 +16,4 @@ kn_google_check.py
 kazinova-data.json
 *.log
 *.bak
+*.v1.bak

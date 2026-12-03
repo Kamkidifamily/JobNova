@@ -63,7 +63,7 @@
         {% if connections_url %}<a class="btn btn-secondary" href="{{ connections_url }}">Connected accounts (Google, X...)</a>{% endif %}</div>
     </form></section>
 
-  <section id="data" class="card"><h2>My data</h2><p class="sub">Everything KaziNova stores for your account. Download a full copy at any time.</p>
+  <section id="data" class="card"><h2>My data</h2><p class="sub">Everything Kazi Nova stores for your account. Download a full copy at any time.</p>
     {% if data %}<div class="facts">{% for d in data %}<div><b>{{ d.n }}</b><span>{{ d.name }}</span></div>{% endfor %}</div>
     {% else %}<p class="muted">You have not saved anything yet.</p>{% endif %}
     <div class="actions"><a class="btn btn-secondary" href="{% url 'knprofile:export' %}">Download my data (JSON)</a></div></section>
@@ -71,7 +71,7 @@
   <section id="danger" class="card danger"><h2>Delete account</h2>
     <p class="sub">This permanently removes your account, CVs, pipeline, links and everything listed above. It cannot be undone.</p>
     {% if user.is_superuser %}<p class="muted">The site owner account cannot be deleted here.</p>{% else %}
-    <form method="post" action="{% url 'knprofile:delete' %}" onsubmit="return confirm('Delete your KaziNova account permanently?')">{% csrf_token %}
+    <form method="post" action="{% url 'knprofile:delete' %}" onsubmit="return confirm('Delete your Kazi Nova account permanently?')">{% csrf_token %}
       <div class="grid2"><div><label for="{{ del_form.confirm.id_for_label }}">Type DELETE to confirm</label>{{ del_form.confirm }}</div>
         {% if del_form.password %}<div><label for="{{ del_form.password.id_for_label }}">Your password</label>{{ del_form.password }}</div>{% endif %}</div>
       <div class="actions"><button class="btn btn-danger" type="submit">Delete my account</button></div>

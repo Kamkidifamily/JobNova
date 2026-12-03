@@ -3,7 +3,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="refresh" content="60">
-<title>Status - KaziNova</title>
+<title>Status - Kazi Nova</title>
 <style>
 body{margin:0;min-height:100dvh;font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;background:#f6f4ef;color:#0b2545;padding:clamp(1rem,5vw,3rem)}
 .w{max-width:640px;margin:0 auto}
@@ -20,7 +20,7 @@ small{color:#4f5f73;display:block;margin-top:1rem}
 <script src="{% static 'kazinova/cvfill.js' %}" defer></script>
 <script src="{% static 'kazinova/wait.js' %}" defer></script>
 </head><body><div class="w">
-<a class="home" href="/">KaziNova</a>
+<a class="home" href="/">Kazi Nova</a>
 <div class="big {{ state }}"><span class="dot"></span>
 {% if state == "ok" %}All systems operational{% elif state == "maintenance" %}Scheduled maintenance in progress{% else %}We are having problems{% endif %}</div>
 {% if state == "maintenance" %}<p>{{ s.maintenance_message }}</p>{% endif %}
