@@ -232,3 +232,7 @@ if _kn_os2.environ.get("BREVO_API_KEY"):
 ACCOUNT_EMAIL_VERIFICATION = "none"
 SOCIALACCOUNT_EMAIL_VERIFICATION = "none"
 ACCOUNT_EMAIL_REQUIRED = True
+
+# --- KaziNova: friendly handling of duplicate sign-ups (no more error 500) ---
+KN_BASE_ACCOUNT_ADAPTER = globals().get("ACCOUNT_ADAPTER", "allauth.account.adapter.DefaultAccountAdapter")
+ACCOUNT_ADAPTER = "kn_ops.adapters.KnAccountAdapter"

@@ -11,4 +11,5 @@
 <link rel="stylesheet" href="{% static 'kazinova/ui-dates.css' %}">
 <link rel="stylesheet" href="{% static 'kazinova/responsive.css' %}">
 <script src="{% static 'kazinova/responsive.js' %}" defer></script>
+<script src="{% static 'kazinova/once.js' %}" defer></script>
 </head><body><main class="simple-auth"><section class="auth-card"><a class="brand dark" href="{% url 'landing' %}"><span class="brand-mark">K</span><span>KaziNova</span></a><span class="eyebrow">SMS recovery</span><h2>Request a one-time code</h2><p>Enter your username, email or saved phone number. For privacy, we show the same response whether or not an account matches.</p>{% if messages %}{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}{% endif %}<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn primary full">Send recovery code</button></form><div class="auth-split"><a href="{% url 'account_login' %}">Back to sign in</a><a href="{% url 'account_reset_password' %}">Use email instead</a></div></section></main></body></html>

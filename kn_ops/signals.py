@@ -14,3 +14,4 @@ def _staff_login(sender, request, user, **kw):
 def _failed(sender, credentials, request=None, **kw):
     who = credentials.get("username") or credentials.get("email") or credentials.get("login") or "?"
     OpsEvent.record("security", "Failed sign-in for '%s'" % str(who)[:80], request, user="")
+from . import bridge  # noqa: E402,F401  (link jobs -> main job list)

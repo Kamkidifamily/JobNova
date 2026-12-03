@@ -14,3 +14,4 @@ python manage.py shell -c "from django.contrib.sites.models import Site; import 
 echo "Fetching jobs..."
 timeout 300 python manage.py sync_jobs || echo "sync_jobs skipped"
 timeout 300 python manage.py scan_jobsites || echo "scan_jobsites skipped"
+python manage.py kn_bridge_listings || echo 'bridge skipped'

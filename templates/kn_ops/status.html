@@ -1,3 +1,4 @@
+{% load static %}
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,7 +16,8 @@ li{display:flex;justify-content:space-between;gap:1rem;padding:.9rem 1.1rem;bord
 li:last-child{border-bottom:0}
 .g{color:#137a52;font-weight:700}.a{color:#9a6200;font-weight:700}.r{color:#b8322f;font-weight:700}
 small{color:#4f5f73;display:block;margin-top:1rem}
-</style></head><body><div class="w">
+</style><script src="{% static 'kazinova/once.js' %}" defer></script>
+</head><body><div class="w">
 <a class="home" href="/">KaziNova</a>
 <div class="big {{ state }}"><span class="dot"></span>
 {% if state == "ok" %}All systems operational{% elif state == "maintenance" %}Scheduled maintenance in progress{% else %}We are having problems{% endif %}</div>
