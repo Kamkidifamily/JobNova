@@ -67,7 +67,7 @@
   function run() {
     var s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
     try { flatten(); } catch (e) {}
-    try { addJobSites(); } catch (e) {}
+    
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();
