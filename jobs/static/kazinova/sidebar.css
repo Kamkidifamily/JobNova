@@ -14,7 +14,7 @@
 @media (min-width:1025px){
   body.kn-side-ready:not(.kn-nav-collapsed) .kn-nav-toggle{left:calc(var(--kn-side-w,260px) - 52px)}
   body.kn-nav-collapsed aside,body.kn-nav-collapsed .sidebar,body.kn-nav-collapsed .side-nav{display:none!important}
-  body.kn-nav-collapsed .app-shell,body.kn-nav-collapsed .layout,body.kn-nav-collapsed .wrapper{grid-template-columns:minmax(0,1fr)!important}
+  
   body.kn-nav-collapsed main,body.kn-nav-collapsed .main,body.kn-nav-collapsed .content{margin-left:0!important;padding-top:calc(3.6rem + env(safe-area-inset-top))!important}
 }
 
