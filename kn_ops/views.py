@@ -146,3 +146,90 @@ def cv_parse(request):
         return JsonResponse({"ok": False, "error": "Could not read this CV."}, status=500)
     data.pop("text", None)
     return JsonResponse({"ok": True, "fields": data})
+
+
+# --- KaziNova: admin delete button on job listings ---
+import json as _kn_json
+import re
+from urllib.parse import urlparse as _kn_up
+
+from django.urls import Resolver404 as _KnR404, resolve as _kn_resolve
+
+
+def _kn_find(href, host):
+    """Map a link found on a job card to (kind, pk, title)."""
+    from .jobclean import job_models
+    p = _kn_up(href)
+    ms = {M._meta.label: (M, tf, uf) for M, tf, uf, df, owned in job_models() if not owned}
+    if p.netloc and p.netloc != host:  # external advert link
+        for label, (M, tf, uf) in ms.items():
+            if uf is None:
+                continue
+            o = M._default_manager.filter(**{uf.name: href}).first() or \
+                M._default_manager.filter(**{uf.name: href.rstrip("/")}).first()
+            if o:
+                return label, o.pk, getattr(o, tf.name)
+        return None
+    path = p.path or "/"
+    if not re.search(r"job|listing|opening|vacanc|role|posting|go", path, re.I) or re.search(r"application|pipeline|studio|library|staff|admin", path, re.I):
+        return None
+    try:
+        m = _kn_resolve(path)
+    except _KnR404:
+        return None
+    key = next((m.kwargs[k] for k in ("pk", "id", "job_id", "job_pk", "listing_id", "slug") if k in m.kwargs), None)
+    if key is None:
+        return None
+    if m.func.__module__.startswith("jobsites") and m.url_name == "go":
+        label = "jobsites.SiteListing"
+    else:
+        label = next((l for l in ms if l != "jobsites.SiteListing"), None)
+    if label not in ms:
+        return None
+    M, tf, uf = ms[label]
+    f = "slug" if (isinstance(key, str) and not key.isdigit() and any(x.name == "slug" for x in M._meta.fields)) else "pk"
+    o = M._default_manager.filter(**{f: key}).first()
+    return (label, o.pk, getattr(o, tf.name)) if o else None
+
+
+@staff_only
+@require_POST
+def job_lookup(request):
+    try:
+        cards = _kn_json.loads(request.body or b"{}").get("cards", [])[:300]
+    except ValueError:
+        return JsonResponse({"ok": False}, status=400)
+    host, out, seen = request.get_host(), [], set()
+    for i, hrefs in enumerate(cards):
+        for h in (hrefs or [])[:12]:
+            try:
+                r = _kn_find(str(h), host)
+            except Exception:
+                r = None
+            if r:
+                out.append({"i": i, "kind": r[0], "id": r[1], "title": str(r[2])[:160]})
+                break
+    return JsonResponse({"ok": True, "jobs": out})
+
+
+@staff_only
+@require_POST
+def job_delete(request):
+    from django.apps import apps as _a
+    from .jobclean import job_models
+    kind, pk = request.POST.get("kind", ""), request.POST.get("id", "")
+    allowed = {M._meta.label: (M, uf) for M, tf, uf, df, owned in job_models() if not owned}
+    if kind not in allowed or not pk:
+        return JsonResponse({"ok": False, "error": "Unknown job."}, status=400)
+    M, uf = allowed[kind]
+    o = M._default_manager.filter(pk=pk).first()
+    if not o:
+        return JsonResponse({"ok": True, "gone": True})
+    title, url = str(o), getattr(o, uf.name) if uf else ""
+    o.delete()
+    if url:  # remove the twin copy (site listing <-> main job list)
+        for label, (M2, uf2) in allowed.items():
+            if M2 is not M and uf2 is not None:
+                M2._default_manager.filter(**{uf2.name: url}).delete()
+    OpsEvent.record("admin", "Deleted job: %s" % title[:150], request)
+    return JsonResponse({"ok": True})

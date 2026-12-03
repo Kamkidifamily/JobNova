@@ -64,7 +64,7 @@ class OpsMiddleware:
                     'padding:.55rem 1rem;border-radius:999px;background:#ff6b57;color:#1a0806;font:700 .85rem system-ui,sans-serif;'
                     'text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)">&#9881; Admin %s</a>' % dot)
             k = low.rindex("</body>")
-            html = html[:k] + pill + html[k:]
+            html = html[:k] + pill + '<script src="%s" defer></script>' % __import__("django.templatetags.static", fromlist=["static"]).static("kazinova/admin-jobs.js") + html[k:]
             changed = True
         if changed:
             response.content = html.encode(response.charset or "utf-8")

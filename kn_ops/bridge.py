@@ -73,6 +73,9 @@ def _value_for(f, listing):
 
 
 def upsert(listing, M=None):
+    from .jobclean import is_junk
+    if is_junk(listing.title, listing.url):
+        return None
     M = M or job_model()
     if M is None:
         return None

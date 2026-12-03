@@ -4,6 +4,8 @@ from . import views
 
 app_name = "kn_ops"
 urlpatterns = [
+    path("kn/job/lookup/", views.job_lookup, name="job_lookup"),
+    path("kn/job/delete/", views.job_delete, name="job_delete"),
     path("kn/cv-parse/", views.cv_parse, name="cv_parse"),
     path("staff/", views.hub, name="hub"),
     path("staff/ops/maintenance/", views.maintenance, name="maintenance"),

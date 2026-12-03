@@ -16,3 +16,4 @@ def _failed(sender, credentials, request=None, **kw):
     OpsEvent.record("security", "Failed sign-in for '%s'" % str(who)[:80], request, user="")
 from . import bridge  # noqa: E402,F401  (link jobs -> main job list)
 from . import cvprofile  # noqa: E402,F401  (CV upload -> Career profile)
+from . import jobclean  # noqa: E402,F401  (link filter + expired jobs)
