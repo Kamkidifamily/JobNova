@@ -1,170 +1,689 @@
 /* KaziNova responsive layer - phones (280px foldables) to 4K / ultrawide, notches, landscape, touch */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{max-width:100%;overflow-x:clip}
-body{min-height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-img,video,canvas,iframe,svg{max-width:100%}
-img,video{height:auto}
-*{min-width:0}
-h1,h2,h3,h4,p,li,td,a,.card,.kn-dom,.kn-title,.t{overflow-wrap:anywhere;word-break:normal}
-pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip
+}
+
+body {
+    min-height: 100dvh;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right)
+}
+
+img,
+video,
+canvas,
+iframe,
+svg {
+    max-width: 100%
+}
+
+img,
+video {
+    height: auto
+}
+
+* {
+    min-width: 0
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+li,
+td,
+a,
+.card,
+.kn-dom,
+.kn-title,
+.t {
+    overflow-wrap: anywhere;
+    word-break: normal
+}
+
+pre,
+code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere
+}
+
 
 /* fluid containers */
-.container,main,.main,.content{width:100%;max-width:min(1280px,100%);padding-inline:clamp(.75rem,3.5vw,2rem)}
-.grid,.cards,.card-grid,.job-list,.jobs,.tiles,.source-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))!important}
-.stats,.metrics,.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))!important}
-.filters>*,.filter-bar>*,.search-bar>*,.toolbar>*{min-width:0}
-input,select,textarea{max-width:100%}
+
+.container,
+main,
+.main,
+.content {
+    width: 100%;
+    max-width: min(1280px, 100%);
+    padding-inline: clamp(.75rem, 3.5vw, 2rem)
+}
+
+.grid,
+.cards,
+.card-grid,
+.job-list,
+.jobs,
+.tiles,
+.source-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr))!important
+}
+
+.stats,
+.metrics,
+.kpis {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr))!important
+}
+
+.filters>*,
+.filter-bar>*,
+.search-bar>*,
+.toolbar>* {
+    min-width: 0
+}
+
+input,
+select,
+textarea {
+    max-width: 100%
+}
+
 
 /* tables never push the page sideways */
-.kn-table-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius)}
-.kn-table-scroll>table{min-width:560px}
+
+.kn-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--radius)
+}
+
+.kn-table-scroll>table {
+    min-width: 560px
+}
+
 
 /* pipeline/kanban: swipe columns on small screens */
-.pipeline,.kanban,.board{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.pipeline>*,.kanban>*,.board>*{scroll-snap-align:start}
+
+.pipeline,
+.kanban,
+.board {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch
+}
+
+.pipeline>*,
+.kanban>*,
+.board>* {
+    scroll-snap-align: start
+}
+
 
 /* ---------- off-canvas sidebar (tablets & phones) ---------- */
-.kn-menu-btn{display:none}
-.kn-scrim{display:none}
-@media (max-width:1024px){
-  .app-shell,.layout,.wrapper{display:block!important;grid-template-columns:1fr!important}
-  body.kn-has-drawer aside,body.kn-has-drawer .sidebar,body.kn-has-drawer .side-nav{
-    position:fixed!important;inset:0 auto 0 0;z-index:1000;width:min(82vw,300px);height:100dvh!important;display:block!important;
-    overflow-y:auto;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.35);
-    padding-top:calc(1rem + env(safe-area-inset-top));padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
-  body.kn-drawer-open aside,body.kn-drawer-open .sidebar,body.kn-drawer-open .side-nav{transform:none}
-  body.kn-has-drawer aside a,body.kn-has-drawer .sidebar a{display:flex!important;width:100%}
-  .kn-menu-btn{display:inline-flex;position:fixed;z-index:1001;top:calc(.6rem + env(safe-area-inset-top));left:calc(.6rem + env(safe-area-inset-left));
-    width:44px;height:44px;padding:0!important;border-radius:12px!important;align-items:center;justify-content:center;
-    background:var(--nav-bg)!important;color:var(--nav-text)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:var(--shadow)}
-  .kn-menu-btn svg{width:22px;height:22px}
-  body.kn-has-drawer main,body.kn-has-drawer .main,body.kn-has-drawer .content{padding-top:calc(3.6rem + env(safe-area-inset-top))}
-  body.kn-has-drawer>header,body.kn-has-drawer .topbar,body.kn-has-drawer .navbar{padding-left:calc(4rem + env(safe-area-inset-left))}
-  .kn-scrim{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;display:block}
-  body.kn-drawer-open .kn-scrim{opacity:1;pointer-events:auto}
-  body.kn-drawer-open{overflow:hidden}
+
+.kn-menu-btn {
+    display: none
 }
+
+.kn-scrim {
+    display: none
+}
+
+@media (max-width:1024px) {
+    .app-shell,
+    .layout,
+    .wrapper {
+        display: block!important;
+        grid-template-columns: 1fr!important
+    }
+    body.kn-has-drawer aside,
+    body.kn-has-drawer .sidebar,
+    body.kn-has-drawer .side-nav {
+        position: fixed!important;
+        inset: 0 auto 0 0;
+        z-index: 1000;
+        width: min(82vw, 300px);
+        height: 100dvh!important;
+        display: block!important;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform .25s ease;
+        box-shadow: 0 0 40px rgba(0, 0, 0, .35);
+        padding-top: calc(1rem + env(safe-area-inset-top));
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom))
+    }
+    body.kn-drawer-open aside,
+    body.kn-drawer-open .sidebar,
+    body.kn-drawer-open .side-nav {
+        transform: none
+    }
+    body.kn-has-drawer aside a,
+    body.kn-has-drawer .sidebar a {
+        display: flex!important;
+        width: 100%
+    }
+    .kn-menu-btn {
+        display: inline-flex;
+        position: fixed;
+        z-index: 1001;
+        top: calc(.6rem + env(safe-area-inset-top));
+        left: calc(.6rem + env(safe-area-inset-left));
+        width: 44px;
+        height: 44px;
+        padding: 0!important;
+        border-radius: 12px!important;
+        align-items: center;
+        justify-content: center;
+        background: var(--nav-bg)!important;
+        color: var(--nav-text)!important;
+        border: 1px solid rgba(255, 255, 255, .15)!important;
+        box-shadow: var(--shadow)
+    }
+    .kn-menu-btn svg {
+        width: 22px;
+        height: 22px
+    }
+    body.kn-has-drawer main,
+    body.kn-has-drawer .main,
+    body.kn-has-drawer .content {
+        padding-top: calc(3.6rem + env(safe-area-inset-top))
+    }
+    body.kn-has-drawer>header,
+    body.kn-has-drawer .topbar,
+    body.kn-has-drawer .navbar {
+        padding-left: calc(4rem + env(safe-area-inset-left))
+    }
+    .kn-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        background: rgba(0, 0, 0, .45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s;
+        display: block
+    }
+    body.kn-drawer-open .kn-scrim {
+        opacity: 1;
+        pointer-events: auto
+    }
+    body.kn-drawer-open {
+        overflow: hidden
+    }
+}
+
 
 /* top navigation bar collapses to a scrollable strip */
-@media (max-width:760px){
-  header,.topbar,.navbar,.site-header{flex-wrap:wrap;gap:.5rem;padding-block:.6rem}
-  body>header nav,.navbar nav,body>header .nav,.topbar .nav{width:100%;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  header nav::-webkit-scrollbar,nav ul::-webkit-scrollbar,.nav::-webkit-scrollbar{display:none}
-  nav a,.nav a{white-space:nowrap}
-  .kn-userbar{width:100%;justify-content:flex-end}
+
+@media (max-width:760px) {
+    header,
+    .topbar,
+    .navbar,
+    .site-header {
+        flex-wrap: wrap;
+        gap: .5rem;
+        padding-block: .6rem
+    }
+    body>header nav,
+    .navbar nav,
+    body>header .nav,
+    .topbar .nav {
+        width: 100%;
+        flex-wrap: nowrap!important;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch
+    }
+    header nav::-webkit-scrollbar,
+    nav ul::-webkit-scrollbar,
+    .nav::-webkit-scrollbar {
+        display: none
+    }
+    nav a,
+    .nav a {
+        white-space: nowrap
+    }
+    .kn-userbar {
+        width: 100%;
+        justify-content: flex-end
+    }
 }
+
 
 /* ---------- phones ---------- */
-@media (max-width:640px){
-  body{font-size:15px}
-  h1{font-size:clamp(1.4rem,6.5vw,1.8rem)!important}
-  h2{font-size:clamp(1.15rem,5vw,1.4rem)!important}
-  .page-header,.page-title,.section-header,.kn-section{flex-direction:column;align-items:stretch!important}
-  .filters,.filter-bar,.search-bar,.toolbar,.kn-toolbar,.kn-section form{flex-direction:column;align-items:stretch!important}
-  .filters>*,.filter-bar>*,.search-bar>*,.toolbar>*,.kn-toolbar>*{flex:1 1 auto!important;width:100%!important}
-  .kn-section input,.kn-section select,.kn-toolbar input{min-width:0!important;width:100%!important}
-  .grid-2,.grid-3,.kn-form{grid-template-columns:1fr!important}
-  .card,.panel,.job-card,.source-card,.stat,.metric{padding:1rem}
-  .card-header,.card-footer{margin-inline:-1rem;padding-inline:1rem}
-  .actions,.form-actions,.btn-group,.kn-row .side{width:100%}
-  .actions>.btn,.actions>a.btn,.actions>form,.form-actions>.btn,.kn-row .side>.btn,.kn-row .side>form{flex:1 1 auto}
-  .actions>form>button,.kn-row .side>form>button{width:100%}
-  .kn-row{flex-direction:column}
-  .kn-row select.mv{width:100%!important}
-  .catpair{flex-direction:column}
-  .pipeline,.kanban,.board{grid-auto-columns:86%!important}
-  .hero,.landing-hero,.page-hero{padding:1.6rem 1.1rem;border-radius:16px}
-  .kn-tabs{overflow-x:auto;scrollbar-width:none}
-  .kn-tabs a{white-space:nowrap}
-  .kn-chips{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:.3rem;scrollbar-width:none}
-  .kn-chip{flex:none}
-  .messages li,.alert{font-size:.88rem}
-  .pagination a,.pagination span{min-width:34px;padding:.4rem .55rem}
-  .kn-theme-picker{right:calc(.5rem + env(safe-area-inset-right));bottom:calc(.5rem + env(safe-area-inset-bottom));padding:.25rem}
-  .kn-theme-picker select{font-size:.78rem!important;max-width:44vw}
-  .cv-preview,.document,.letter,.paper{padding:1.1rem;font-size:.92rem}
-  .kn-date{font-size:.74rem}
-  .kn-dates{gap:.35rem}
-  main{padding-bottom:calc(4.5rem + env(safe-area-inset-bottom))}
+
+@media (max-width:640px) {
+    body {
+        font-size: 15px
+    }
+    h1 {
+        font-size: clamp(1.4rem, 6.5vw, 1.8rem)!important
+    }
+    h2 {
+        font-size: clamp(1.15rem, 5vw, 1.4rem)!important
+    }
+    .page-header,
+    .page-title,
+    .section-header,
+    .kn-section {
+        flex-direction: column;
+        align-items: stretch!important
+    }
+    .filters,
+    .filter-bar,
+    .search-bar,
+    .toolbar,
+    .kn-toolbar,
+    .kn-section form {
+        flex-direction: column;
+        align-items: stretch!important
+    }
+    .filters>*,
+    .filter-bar>*,
+    .search-bar>*,
+    .toolbar>*,
+    .kn-toolbar>* {
+        flex: 1 1 auto!important;
+        width: 100%!important
+    }
+    .kn-section input,
+    .kn-section select,
+    .kn-toolbar input {
+        min-width: 0!important;
+        width: 100%!important
+    }
+    .grid-2,
+    .grid-3,
+    .kn-form {
+        grid-template-columns: 1fr!important
+    }
+    .card,
+    .panel,
+    .job-card,
+    .source-card,
+    .stat,
+    .metric {
+        padding: 1rem
+    }
+    .card-header,
+    .card-footer {
+        margin-inline: -1rem;
+        padding-inline: 1rem
+    }
+    .actions,
+    .form-actions,
+    .btn-group,
+    .kn-row .side {
+        width: 100%
+    }
+    .actions>.btn,
+    .actions>a.btn,
+    .actions>form,
+    .form-actions>.btn,
+    .kn-row .side>.btn,
+    .kn-row .side>form {
+        flex: 1 1 auto
+    }
+    .actions>form>button,
+    .kn-row .side>form>button {
+        width: 100%
+    }
+    .kn-row {
+        flex-direction: column
+    }
+    .kn-row select.mv {
+        width: 100%!important
+    }
+    .catpair {
+        flex-direction: column
+    }
+    .pipeline,
+    .kanban,
+    .board {
+        grid-auto-columns: 86%!important
+    }
+    .hero,
+    .landing-hero,
+    .page-hero {
+        padding: 1.6rem 1.1rem;
+        border-radius: 16px
+    }
+    .kn-tabs {
+        overflow-x: auto;
+        scrollbar-width: none
+    }
+    .kn-tabs a {
+        white-space: nowrap
+    }
+    .kn-chips {
+        flex-wrap: nowrap!important;
+        overflow-x: auto;
+        padding-bottom: .3rem;
+        scrollbar-width: none
+    }
+    .kn-chip {
+        flex: none
+    }
+    .messages li,
+    .alert {
+        font-size: .88rem
+    }
+    .pagination a,
+    .pagination span {
+        min-width: 34px;
+        padding: .4rem .55rem
+    }
+    .kn-theme-picker {
+        right: calc(.5rem + env(safe-area-inset-right));
+        bottom: calc(.5rem + env(safe-area-inset-bottom));
+        padding: .25rem
+    }
+    .kn-theme-picker select {
+        font-size: .78rem!important;
+        max-width: 44vw
+    }
+    .cv-preview,
+    .document,
+    .letter,
+    .paper {
+        padding: 1.1rem;
+        font-size: .92rem
+    }
+    .kn-date {
+        font-size: .74rem
+    }
+    .kn-dates {
+        gap: .35rem
+    }
+    main {
+        padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))
+    }
 }
+
+
 /* very small / folded phones (Galaxy Fold 280px, iPhone SE 320px) */
-@media (max-width:360px){
-  body{font-size:14px}
-  .container,main,.main,.content{padding-inline:.6rem}
-  .btn,button{padding:.55rem .8rem;font-size:.86rem}
-  .kn-date__label{display:none}
-  .badge,.tag,.chip{font-size:.7rem;padding:.15rem .5rem}
-  .kn-ava,.kn-logo-mark{width:34px;height:34px}
-  .kn-theme-picker label{display:none}
+
+@media (max-width:360px) {
+    body {
+        font-size: 14px
+    }
+    .container,
+    main,
+    .main,
+    .content {
+        padding-inline: .6rem
+    }
+    .btn,
+    button {
+        padding: .55rem .8rem;
+        font-size: .86rem
+    }
+    .kn-date__label {
+        display: none
+    }
+    .badge,
+    .tag,
+    .chip {
+        font-size: .7rem;
+        padding: .15rem .5rem
+    }
+    .kn-ava,
+    .kn-logo-mark {
+        width: 34px;
+        height: 34px
+    }
+    .kn-theme-picker label {
+        display: none
+    }
 }
+
 
 /* landscape phones / short screens */
-@media (max-height:520px) and (orientation:landscape){
-  .hero,.landing-hero,.page-hero{padding:1.1rem 1.4rem}
-  .kn-landing{grid-template-columns:1fr 1fr!important;text-align:left!important;padding-block:.75rem}
-  .kn-landing h1{font-size:clamp(1.4rem,4vw,2rem)!important}
-  .kn-scene{aspect-ratio:16/10!important;max-height:78dvh}
-  .kn-auth{place-items:start center;padding-block:.75rem}
-  .kn-auth-card{padding:1.1rem 1.4rem}
-  body>header,.topbar,.navbar{position:static!important}
+
+@media (max-height:520px) and (orientation:landscape) {
+    .hero,
+    .landing-hero,
+    .page-hero {
+        padding: 1.1rem 1.4rem
+    }
+    .kn-landing {
+        grid-template-columns: 1fr 1fr!important;
+        text-align: left!important;
+        padding-block: .75rem
+    }
+    .kn-landing h1 {
+        font-size: clamp(1.4rem, 4vw, 2rem)!important
+    }
+    .kn-scene {
+        aspect-ratio: 16/10!important;
+        max-height: 78dvh
+    }
+    .kn-auth {
+        place-items: start center;
+        padding-block: .75rem
+    }
+    .kn-auth-card {
+        padding: 1.1rem 1.4rem
+    }
+    body>header,
+    .topbar,
+    .navbar {
+        position: static!important
+    }
 }
+
 
 /* landing + auth fit any height */
-.kn-auth{min-height:calc(100dvh - 70px)}
-.kn-scene{width:100%;max-width:640px;margin-inline:auto}
-@media (max-width:880px){.kn-landing{grid-template-columns:1fr!important;text-align:center}}
-@media (max-width:420px){
-  .kn-scene{aspect-ratio:3/4!important;padding:.9rem}
-  .kn-stage{inset:5.4rem .9rem .9rem!important}
-  .kn-step{font-size:.62rem}
-  .kn-step i{width:32px;height:32px}
-  .kn-cta .btn{flex:1 1 100%}
-  .kn-auth-card{padding:1.25rem 1.1rem;border-radius:16px}
+
+.kn-auth {
+    min-height: calc(100dvh - 70px)
 }
+
+.kn-scene {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto
+}
+
+@media (max-width:880px) {
+    .kn-landing {
+        grid-template-columns: 1fr!important;
+        text-align: center
+    }
+}
+
+@media (max-width:420px) {
+    .kn-scene {
+        aspect-ratio: 3/4!important;
+        padding: .9rem
+    }
+    .kn-stage {
+        inset: 5.4rem .9rem .9rem!important
+    }
+    .kn-step {
+        font-size: .62rem
+    }
+    .kn-step i {
+        width: 32px;
+        height: 32px
+    }
+    .kn-cta .btn {
+        flex: 1 1 100%
+    }
+    .kn-auth-card {
+        padding: 1.25rem 1.1rem;
+        border-radius: 16px
+    }
+}
+
 
 /* tablets */
-@media (min-width:641px) and (max-width:1024px){
-  .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .pipeline,.kanban,.board{grid-auto-columns:minmax(240px,45%)!important}
+
+@media (min-width:641px) and (max-width:1024px) {
+    .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr))!important
+    }
+    .pipeline,
+    .kanban,
+    .board {
+        grid-auto-columns: minmax(240px, 45%)!important
+    }
 }
+
 
 /* large desktops, 2K, 4K, ultrawide */
-@media (min-width:1600px){
-  .container,main,.main,.content{max-width:1480px}
-  .app-shell,.layout,.wrapper{grid-template-columns:280px minmax(0,1fr)}
-}
-@media (min-width:2200px){
-  html{font-size:18px}
-  body{font-size:17px}
-  .container,main,.main,.content{max-width:1760px}
-  .app-shell,.layout,.wrapper{grid-template-columns:320px minmax(0,1fr)}
-}
-@media (min-width:3000px){
-  html{font-size:21px}
-  body{font-size:19px}
-  .container,main,.main,.content{max-width:2200px}
-}
-@media (min-aspect-ratio:21/9) and (min-width:1800px){
-  .kn-landing{max-width:1500px}
-  .cv-preview,.document,.letter{max-width:900px}
+
+@media (min-width:1600px) {
+    .container,
+    main,
+    .main,
+    .content {
+        max-width: 1480px
+    }
+    .app-shell,
+    .layout,
+    .wrapper {
+        grid-template-columns: 280px minmax(0, 1fr)
+    }
 }
 
+@media (min-width:2200px) {
+    html {
+        font-size: 18px
+    }
+    body {
+        font-size: 17px
+    }
+    .container,
+    main,
+    .main,
+    .content {
+        max-width: 1760px
+    }
+    .app-shell,
+    .layout,
+    .wrapper {
+        grid-template-columns: 320px minmax(0, 1fr)
+    }
+}
+
+@media (min-width:3000px) {
+    html {
+        font-size: 21px
+    }
+    body {
+        font-size: 19px
+    }
+    .container,
+    main,
+    .main,
+    .content {
+        max-width: 2200px
+    }
+}
+
+@media (min-aspect-ratio:21/9) and (min-width:1800px) {
+    .kn-landing {
+        max-width: 1500px
+    }
+    .cv-preview,
+    .document,
+    .letter {
+        max-width: 900px
+    }
+}
+
+
 /* touch devices: 44px targets, no iOS zoom on focus */
-@media (pointer:coarse){
-  button,.btn,.button,input[type="submit"],select,.kn-chip,.pagination a,nav a,aside a{min-height:44px}
-  input:not([type="checkbox"]):not([type="radio"]),select,textarea{font-size:16px!important}
-  .job-card:hover,a.card:hover{transform:none}
+
+@media (pointer:coarse) {
+    button,
+    .btn,
+    .button,
+    input[type="submit"],
+    select,
+    .kn-chip,
+    .pagination a,
+    nav a,
+    aside a {
+        min-height: 44px
+    }
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px!important
+    }
+    .job-card:hover,
+    a.card:hover {
+        transform: none
+    }
 }
+
+
 /* Windows high-contrast mode */
-@media (forced-colors:active){
-  .btn,button,.badge,.kn-date,.kn-chip{border:1px solid ButtonText!important}
+
+@media (forced-colors:active) {
+    .btn,
+    button,
+    .badge,
+    .kn-date,
+    .kn-chip {
+        border: 1px solid ButtonText!important
+    }
 }
+
+
 /* --- fix (Dec 2026): KaziNova already has its own sidebar menu; keep its layout --- */
-.kn-menu-btn,.kn-scrim{display:none!important}
-body.kn-has-drawer main,body.kn-has-drawer .main,body.kn-has-drawer .content{padding-top:revert}
-body.kn-has-drawer>header,body.kn-has-drawer .topbar,body.kn-has-drawer .navbar{padding-left:revert}
-aside nav,aside ul,aside .nav,aside .nav-links,aside .menu,
-.sidebar nav,.sidebar ul,.sidebar .nav,.sidebar .menu,
-.side-nav nav,.side-nav ul{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
-  overflow:visible!important;width:100%!important;align-items:stretch!important;gap:.15rem}
-aside a,.sidebar a,.side-nav a{white-space:normal!important;width:100%}
+
+.kn-menu-btn,
+.kn-scrim {
+    display: none!important
+}
+
+body.kn-has-drawer main,
+body.kn-has-drawer .main,
+body.kn-has-drawer .content {
+    padding-top: revert
+}
+
+body.kn-has-drawer>header,
+body.kn-has-drawer .topbar,
+body.kn-has-drawer .navbar {
+    padding-left: revert
+}
+
+aside nav,
+aside ul,
+aside .nav,
+aside .nav-links,
+aside .menu,
+.sidebar nav,
+.sidebar ul,
+.sidebar .nav,
+.sidebar .menu,
+.side-nav nav,
+.side-nav ul {
+    display: flex!important;
+    flex-direction: column!important;
+    flex-wrap: nowrap!important;
+    overflow: visible!important;
+    width: 100%!important;
+    align-items: stretch!important;
+    gap: .15rem
+}
+
+aside a,
+.sidebar a,
+.side-nav a {
+    white-space: normal!important;
+    width: 100%
+}

@@ -24,7 +24,7 @@ html[data-theme="ocean-sunset"] body {
     --danger: #b8322f;
     --info: #2457b8;
     --nav-bg: #0b2545;
-    --nav-text: #031f3a;
+    --nav-text: #d3e2f0;
     --nav-active: #ffc36b;
     --font: "Plus Jakarta Sans", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
     --font-display: "Plus Jakarta Sans", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
@@ -52,7 +52,7 @@ html[data-theme="midnight-focus"] body {
     --danger: #ff7b72;
     --info: #79c0ff;
     --nav-bg: #0a0e14;
-    --nav-text: #dbe4ee;
+    --nav-text: #e2ea10;
     --nav-active: #8dbcff;
     --font: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
     --font-display: "Inter", "Segoe UI Variable", system-ui, sans-serif;
