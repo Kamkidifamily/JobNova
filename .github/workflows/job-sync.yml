@@ -1,27 +1,12 @@
-name: KaziNova job sync
-on:
-  schedule:
-    - cron: "0 */3 * * *"
-  workflow_dispatch:
-concurrency:
-  group: kazinova-job-sync
-jobs:
-  sync:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      DJANGO_SETTINGS_MODULE: kazinova.settings
-      KN_PRODUCTION: "1"
-      DJANGO_DEBUG: "False"
-      DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      DJANGO_ALLOWED_HOSTS: localhost
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: python manage.py scan_jobsites
-      - run: python manage.py sync_jobs || true
+#!/usr/bin/env bash
+# Render build: install, collect static files, migrate, seed, create the owner account once
+set -o errexit
+pip install --upgrade pip
+pip install -r requirements.txt
+python manage.py collectstatic --no-input
+python manage.py migrate --no-input
+python manage.py seed_jobsites || true
+if [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
+  python manage.py createsuperuser --no-input || echo "Owner account already exists - skipped"
+fi
+python manage.py shell -c "from django.contrib.sites.models import Site; import os; h=os.environ.get('RENDER_EXTERNAL_HOSTNAME') or ''; d=(os.environ.get('DJANGO_ALLOWED_HOSTS','').split(',')[0].strip() or h); Site.objects.update_or_create(id=1, defaults={'domain': d, 'name': 'KaziNova'}) if d else None" || true
