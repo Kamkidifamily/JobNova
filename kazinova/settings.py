@@ -227,3 +227,8 @@ if _kn_os2.environ.get("BREVO_API_KEY"):
     SERVER_EMAIL = DEFAULT_FROM_EMAIL
     if "staffdesk" not in [a.split(".")[0] for a in INSTALLED_APPS]:
         EMAIL_BACKEND = "kn_mail.BrevoBackend"
+
+# --- KaziNova: no email verification (users can sign in straight away) ---
+ACCOUNT_EMAIL_VERIFICATION = "none"
+SOCIALACCOUNT_EMAIL_VERIFICATION = "none"
+ACCOUNT_EMAIL_REQUIRED = True

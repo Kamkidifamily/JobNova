@@ -48,7 +48,7 @@ input,select,textarea{max-width:100%}
 /* top navigation bar collapses to a scrollable strip */
 @media (max-width:760px){
   header,.topbar,.navbar,.site-header{flex-wrap:wrap;gap:.5rem;padding-block:.6rem}
-  header nav,.navbar nav,nav ul,.nav,.nav-links,.menu{width:100%;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  body>header nav,.navbar nav,body>header .nav,.topbar .nav{width:100%;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   header nav::-webkit-scrollbar,nav ul::-webkit-scrollbar,.nav::-webkit-scrollbar{display:none}
   nav a,.nav a{white-space:nowrap}
   .kn-userbar{width:100%;justify-content:flex-end}
@@ -159,3 +159,12 @@ input,select,textarea{max-width:100%}
 @media (forced-colors:active){
   .btn,button,.badge,.kn-date,.kn-chip{border:1px solid ButtonText!important}
 }
+/* --- fix (Dec 2026): KaziNova already has its own sidebar menu; keep its layout --- */
+.kn-menu-btn,.kn-scrim{display:none!important}
+body.kn-has-drawer main,body.kn-has-drawer .main,body.kn-has-drawer .content{padding-top:revert}
+body.kn-has-drawer>header,body.kn-has-drawer .topbar,body.kn-has-drawer .navbar{padding-left:revert}
+aside nav,aside ul,aside .nav,aside .nav-links,aside .menu,
+.sidebar nav,.sidebar ul,.sidebar .nav,.sidebar .menu,
+.side-nav nav,.side-nav ul{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  overflow:visible!important;width:100%!important;align-items:stretch!important;gap:.15rem}
+aside a,.sidebar a,.side-nav a{white-space:normal!important;width:100%}
