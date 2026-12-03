@@ -1,12 +1,47 @@
-#!/usr/bin/env bash
-# Render build: install, collect static files, migrate, seed, create the owner account once
-set -o errexit
-pip install --upgrade pip
-pip install -r requirements.txt
-python manage.py collectstatic --no-input
-python manage.py migrate --no-input
-python manage.py seed_jobsites || true
-if [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
-  python manage.py createsuperuser --no-input || echo "Owner account already exists - skipped"
-fi
-python manage.py shell -c "from django.contrib.sites.models import Site; import os; h=os.environ.get('RENDER_EXTERNAL_HOSTNAME') or ''; d=(os.environ.get('DJANGO_ALLOWED_HOSTS','').split(',')[0].strip() or h); Site.objects.update_or_create(id=1, defaults={'domain': d, 'name': 'KaziNova'}) if d else None" || true
+name: KaziNova job sync
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"   # every 3 hours
+  workflow_dispatch:         # adds the "Run workflow" button
+
+concurrency:
+  group: kazinova-job-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      KN_PRODUCTION: "1"
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: localhost
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+    steps:
+      - name: Check secrets
+        run: |
+          [ -n "$DATABASE_URL" ] || { echo "::error::DATABASE_URL secret is missing (Settings > Secrets and variables > Actions)"; exit 1; }
+          [ -n "$DJANGO_SECRET_KEY" ] || { echo "::error::DJANGO_SECRET_KEY secret is missing (Settings > Secrets and variables > Actions)"; exit 1; }
+          echo "Secrets present"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Check job sites
+        run: python manage.py scan_jobsites || echo "::warning::scan_jobsites failed or is not installed"
+
+      - name: Fetch jobs from job APIs
+        run: python manage.py sync_jobs || echo "::warning::sync_jobs failed or is not installed"
+
+      - name: Summary
+        run: |
+          python manage.py shell -c "from django.apps import apps; M=[m for m in apps.get_models() if m.__name__ in ('Job','JobPosting','Opportunity','SiteListing')]; [print(m.__name__, m.objects.count()) for m in M]"
