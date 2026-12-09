@@ -148,7 +148,7 @@ def clean(dry=False):
             deadline = _as_date(getattr(obj, deadline_field.name, None)) if deadline_field else None
             posted = _as_date(getattr(obj, posted_field.name, None)) if posted_field else None
             # A supplied deadline always takes priority over the seven-working-day rule.
-            expired = deadline < today if deadline else bool(posted and working_days_between(posted, today) > WORKING_DAYS)
+            expired = deadline < today if deadline else bool(posted and (today - posted).days > 21)
             if not expired:
                 continue
             if not user_owned and _referenced(obj):
