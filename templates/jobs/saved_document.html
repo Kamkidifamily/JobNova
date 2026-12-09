@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ document.title }} · KaziNova{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'library' %}">← Back to Career library</a>
+<div class="page-head"><div><span class="eyebrow">{{ document.get_document_type_display }}</span><h1>{{ document.title }}</h1><p>{{ document.job_title }}{% if document.company %} · {{ document.company }}{% endif %}</p></div><a class="btn secondary" href="{% url 'download_saved_document' document.pk %}">Download text</a></div>
+<form method="post" class="panel form-card">{% csrf_token %}<label><span>Document name</span><input name="title" value="{{ document.title }}" maxlength="220"></label><label><span>Content</span><textarea name="content" rows="32">{{ document.content }}</textarea></label><button class="btn primary">Save document</button></form>
+{% endblock %}

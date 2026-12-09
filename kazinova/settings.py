@@ -185,6 +185,8 @@ if _kn_os.environ.get("RENDER") or _kn_os.environ.get("KN_PRODUCTION"):
         _hosts.append(_rh)
     ALLOWED_HOSTS = _hosts
     CSRF_TRUSTED_ORIGINS = ["https://" + h for h in _hosts]
+    # Optional comma-separated custom-domain origins, for example https://kazinova.is-a.dev
+    CSRF_TRUSTED_ORIGINS += [o.strip().rstrip("/") for o in _kn_os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
     if _kn_os.environ.get("DATABASE_URL"):
         import dj_database_url
         DATABASES = {"default": dj_database_url.config(conn_max_age=600, ssl_require=True)}
@@ -228,19 +230,15 @@ if _kn_os2.environ.get("BREVO_API_KEY"):
     if "staffdesk" not in [a.split(".")[0] for a in INSTALLED_APPS]:
         EMAIL_BACKEND = "kn_mail.BrevoBackend"
 
-# --- KaziNova: no email verification (users can sign in straight away) ---
-ACCOUNT_EMAIL_VERIFICATION = "none"
-SOCIALACCOUNT_EMAIL_VERIFICATION = "none"
+# --- KaziNova: confirm a new email address before first sign-in in production ---
+ACCOUNT_EMAIL_VERIFICATION = "optional" if DEBUG else "mandatory"
 ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[KaziNova] "
 
 # --- KaziNova: friendly handling of duplicate sign-ups (no more error 500) ---
 KN_BASE_ACCOUNT_ADAPTER = globals().get("ACCOUNT_ADAPTER", "allauth.account.adapter.DefaultAccountAdapter")
 ACCOUNT_ADAPTER = "kn_ops.adapters.KnAccountAdapter"
 
-# --- KaziNova approved fixes ---
-import os as _kn_os3
-for _db in DATABASES.values():
-    _db["DISABLE_SERVER_SIDE_CURSORS"] = True
-ACCOUNT_RATE_LIMITS = {"login": "20/m/ip", "login_failed": "5/5m/ip,5/5m/key", "signup": "20/h/ip", "reset_password": "5/h/ip,3/h/key", "reset_password_from_key": "20/h/ip"}
-PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
-CLARITY_ID = _kn_os3.environ.get("CLARITY_ID", "")
+# Analytics is intentionally not injected globally. This avoids a Clarity consent pop-up
+# and prevents analytics requests until a future explicit account-level opt-in is built.

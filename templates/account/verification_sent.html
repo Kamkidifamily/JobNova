@@ -1,0 +1,5 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Check your email · KaziNova{% endblock %}
+{% block content %}
+<section class="kn-acct-card"><span class="eyebrow">One last step</span><h1>Check your email</h1><p>We sent a confirmation link to the address you used to sign up. Open it to activate your KaziNova account.</p><p class="muted">If it is not in your inbox, check spam or request another confirmation email from the sign-in page.</p><a class="btn primary full" href="{% url 'account_login' %}">Return to sign in</a></section>
+{% endblock %}

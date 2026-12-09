@@ -12,5 +12,7 @@ urlpatterns = [
     path("staff/ops/announce/", views.announce, name="announce"),
     path("staff/ops/clear-errors/", views.clear_errors, name="clear_errors"),
     path("status/", views.status, name="status"),
+    path("health", views.healthz, name="health"),
+    path("health/", views.healthz, name="health_slash"),
     path("healthz", views.healthz, name="healthz"),
 ]

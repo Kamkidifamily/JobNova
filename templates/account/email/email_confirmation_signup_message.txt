@@ -1,0 +1,10 @@
+Hello {{ user.get_username }},
+
+Thank you for joining KaziNova. Confirm your email address by opening the secure link below:
+
+{{ activate_url }}
+
+If you did not create this account, you can ignore this email.
+
+KaziNova
+Discover. Tailor. Apply.

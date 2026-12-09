@@ -5,6 +5,7 @@ pip install --upgrade pip
 pip install -r requirements.txt
 python manage.py collectstatic --no-input
 python manage.py migrate --no-input
+python manage.py seed_sources || true
 python manage.py seed_jobsites || true
 if [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
   python manage.py createsuperuser --no-input || echo "Owner account already exists - skipped"

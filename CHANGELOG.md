@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 - 2026-12-09
+- Restored production email confirmation through Brevo HTTPS delivery.
+- Added reliable filters, safe source seeding, and corrected seven-working-day job cleanup.
+- Added referees, saved tailored-document versions, and evidence-first CV/cover-letter generation.
+- Added `/health`, Render/custom-domain guidance, and removed public developer/demo messages.
+- Kept Microsoft Clarity disabled so no analytics consent prompt is shown.
+
 ## 2.0.0 — 2026-12-02
 
 - Added public onboarding, self-service signup and staff-only administration navigation.

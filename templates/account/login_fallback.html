@@ -14,4 +14,4 @@
 <script src="{% static 'kazinova/once.js' %}" defer></script>
 <script src="{% static 'kazinova/cvfill.js' %}" defer></script>
 <script src="{% static 'kazinova/wait.js' %}" defer></script>
-</head><body><main class="simple-auth"><section class="auth-card"><a class="brand dark" href="{% url 'landing' %}"><span class="brand-mark">K</span><span>KaziNova</span></a><h2>Sign in</h2><p>Install the full requirements to enable Google, X, Apple and Facebook sign-in.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn primary full">Sign in</button></form><p class="new-account"><a href="{% url 'account_signup' %}">Create an account</a></p></section></main></body></html>
+</head><body><main class="simple-auth"><section class="auth-card"><a class="brand dark" href="{% url 'landing' %}"><span class="brand-mark">K</span><span>KaziNova</span></a><h2>Sign in</h2><p>Use your KaziNova username and password to continue.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn primary full">Sign in</button></form><p class="new-account"><a href="{% url 'account_signup' %}">Create an account</a></p></section></main></body></html>

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Application, CVTemplate, Job, JobClick, JobSource, PasswordRecoveryCode, ProfileLink, SavedSearch, UserProfile
+from .models import Application, CVTemplate, Job, JobClick, JobSource, PasswordRecoveryCode, ProfileLink, Referee, SavedDocument, SavedSearch, UserProfile
 
 @admin.register(Job)
 class JobAdmin(admin.ModelAdmin):
@@ -13,6 +13,6 @@ class UserProfileAdmin(admin.ModelAdmin):
     list_display = ("user", "full_name", "location", "theme", "updated_at")
     search_fields = ("user__username", "user__email", "full_name", "phone")
 
-admin.site.register([Application, CVTemplate, JobSource, SavedSearch, ProfileLink, JobClick, PasswordRecoveryCode])
+admin.site.register([Application, CVTemplate, JobSource, SavedSearch, ProfileLink, Referee, SavedDocument, JobClick, PasswordRecoveryCode])
 admin.site.site_header = "KaziNova administration"
 admin.site.site_title = "KaziNova admin"

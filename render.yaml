@@ -9,7 +9,7 @@ services:
     region: frankfurt
     buildCommand: bash build.sh
     startCommand: gunicorn kazinova.wsgi --workers 2 --timeout 60 --access-logfile -
-    healthCheckPath: /healthz
+    healthCheckPath: /health
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: kazinova.settings
@@ -22,6 +22,8 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
         sync: false
       - key: DJANGO_SUPERUSER_USERNAME
         value: admin

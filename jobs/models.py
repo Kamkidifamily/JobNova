@@ -22,6 +22,24 @@ class UserProfile(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     def __str__(self): return self.full_name or self.user.username
 
+class Referee(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="referees")
+    full_name = models.CharField(max_length=160)
+    job_title = models.CharField(max_length=160, blank=True)
+    organization = models.CharField(max_length=180, blank=True)
+    relationship = models.CharField(max_length=160, blank=True, help_text="For example, former manager or academic supervisor")
+    email = models.EmailField(blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    is_available = models.BooleanField(default=True, help_text="Include this referee when generating a CV")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["full_name"]
+
+    def __str__(self):
+        return self.full_name
+
+
 class ProfileLink(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="profile_links")
     label = models.CharField(max_length=80)
@@ -96,6 +114,26 @@ class Application(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "job"], name="unique_user_job")]
         ordering = ["-updated_at"]
     def __str__(self): return f"{self.user} — {self.job}"
+
+class SavedDocument(models.Model):
+    DOCUMENT_TYPES = [("cv", "Tailored CV"), ("cover_letter", "Cover letter")]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_documents")
+    application = models.ForeignKey(Application, on_delete=models.SET_NULL, null=True, blank=True, related_name="saved_documents")
+    document_type = models.CharField(max_length=20, choices=DOCUMENT_TYPES)
+    title = models.CharField(max_length=220)
+    content = models.TextField()
+    job_title = models.CharField(max_length=220, blank=True)
+    company = models.CharField(max_length=180, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+        indexes = [models.Index(fields=["user", "document_type", "-updated_at"], name="saved_doc_user_type_idx")]
+
+    def __str__(self):
+        return self.title
+
 
 class SavedSearch(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_searches")

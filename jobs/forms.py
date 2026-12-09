@@ -1,12 +1,24 @@
 from django import forms
 from django.contrib.auth.password_validation import validate_password
-from .models import Application, CVTemplate, ProfileLink, UserProfile
+from .models import Application, CVTemplate, ProfileLink, Referee, UserProfile
 
 class UserProfileForm(forms.ModelForm):
     class Meta:
         model = UserProfile
         exclude = ["user", "theme"]
         widgets = {k: forms.Textarea(attrs={"rows": 4}) for k in ["professional_summary", "skills", "experience", "education", "certifications"]}
+
+class RefereeForm(forms.ModelForm):
+    class Meta:
+        model = Referee
+        exclude = ["user"]
+        widgets = {
+            "full_name": forms.TextInput(attrs={"placeholder": "Referee's full name"}),
+            "relationship": forms.TextInput(attrs={"placeholder": "Former manager, supervisor, client…"}),
+            "email": forms.EmailInput(attrs={"placeholder": "name@example.com"}),
+            "phone": forms.TextInput(attrs={"placeholder": "+254…"}),
+        }
+
 
 class ProfileLinkForm(forms.ModelForm):
     class Meta:
