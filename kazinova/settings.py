@@ -236,3 +236,11 @@ ACCOUNT_EMAIL_REQUIRED = True
 # --- KaziNova: friendly handling of duplicate sign-ups (no more error 500) ---
 KN_BASE_ACCOUNT_ADAPTER = globals().get("ACCOUNT_ADAPTER", "allauth.account.adapter.DefaultAccountAdapter")
 ACCOUNT_ADAPTER = "kn_ops.adapters.KnAccountAdapter"
+
+# --- KaziNova approved fixes ---
+import os as _kn_os3
+for _db in DATABASES.values():
+    _db["DISABLE_SERVER_SIDE_CURSORS"] = True
+ACCOUNT_RATE_LIMITS = {"login": "20/m/ip", "login_failed": "5/5m/ip,5/5m/key", "signup": "20/h/ip", "reset_password": "5/h/ip,3/h/key", "reset_password_from_key": "20/h/ip"}
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
+CLARITY_ID = _kn_os3.environ.get("CLARITY_ID", "")

@@ -24,7 +24,7 @@ html[data-theme="ocean-sunset"] body {
     --danger: #b8322f;
     --info: #2457b8;
     --nav-bg: #0b2545;
-    --nav-text: #d3e2f0;
+    --nav-text: #031f3a;
     --nav-active: #ffc36b;
     --font: "Plus Jakarta Sans", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
     --font-display: "Plus Jakarta Sans", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
@@ -52,7 +52,7 @@ html[data-theme="midnight-focus"] body {
     --danger: #ff7b72;
     --info: #79c0ff;
     --nav-bg: #0a0e14;
-    --nav-text: #e2ea10;
+    --nav-text: #dbe4ee;
     --nav-active: #8dbcff;
     --font: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
     --font-display: "Inter", "Segoe UI Variable", system-ui, sans-serif;
@@ -222,7 +222,7 @@ html[data-theme="kyoto-matcha"] body {
     --danger: #a3322a;
     --info: #335f7c;
     --nav-bg: #222b1c;
-    --nav-text: #3db160;
+    --nav-text: #f2efe2;
     --nav-active: #e3b98c;
     --font: "Zen Kaku Gothic New", "Yu Gothic UI", "Segoe UI", system-ui, sans-serif;
     --font-display: "Shippori Mincho", "Yu Mincho", Georgia, serif;

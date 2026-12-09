@@ -189,7 +189,10 @@ def set_theme(request):
 
 @login_required
 def document_studio(request, pk):
-    app = get_object_or_404(Application.objects.select_related("job"), pk=pk, user=request.user)
+    app = Application.objects.select_related("job").filter(pk=pk, user=request.user).first()
+    if app is None:
+        messages.info(request, "That application no longer exists. Here is your pipeline.")
+        return redirect("pipeline")
     profile, _ = UserProfile.objects.get_or_create(user=request.user, defaults={"email": request.user.email})
     if request.method == "POST":
         docs = tailor_documents(profile, app.job)

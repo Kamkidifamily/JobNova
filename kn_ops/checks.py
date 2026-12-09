@@ -45,9 +45,9 @@ def health():
     if ls is None and apps.is_installed("jobsites"):
         out.append((False, "Automatic job checks", "No job site has been checked yet. Run: python manage.py scan_jobsites"))
     elif ls is not None:
-        ok = ls > timezone.now() - timedelta(hours=3)
+        ok = ls > timezone.now() - timedelta(hours=4)
         out.append((ok, "Automatic job checks running",
-                    "Last check was %s ago. The 2-hour scheduled task may have stopped." % _ago(ls)))
+                    "Last check was %s ago. The 3-hourly GitHub job sync may have stopped - check GitHub > Actions." % _ago(ls)))
     return out
 
 
