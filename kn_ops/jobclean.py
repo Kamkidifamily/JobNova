@@ -162,44 +162,149 @@ def _cut(field, day):
 
 
 def clean(dry=False):
-    report = {"junk": 0, "expired_deleted": 0, "expired_hidden": 0, "kept_in_pipelines": 0}
+    report = {
+        "junk": 0,
+        "expired_deleted": 0,
+        "expired_hidden": 0,
+        "kept_in_pipelines": 0,
+    }
+
     today = timezone.localdate()
-    oldest = today - timedelta(days=MAX_AGE_DAYS)
+
+    def working_days(start_date, end_date):
+        if not start_date or start_date >= end_date:
+            return 0
+
+        count = 0
+        current = start_date
+
+        while current < end_date:
+            current += timedelta(days=1)
+            if current.weekday() < 5:
+                count += 1
+
+        return count
+
     for M, tf, uf, df, owned in job_models():
         mgr = M._default_manager
-        # 1. navigation links that slipped in as "jobs" (never touch a user's own pasted links)
+
+        # Preserve the existing link-only filtering.
         if not owned:
             fields = ["pk", tf.name] + ([uf.name] if uf else [])
-            hosts = _site_hosts() if M._meta.label != "jobsites.SiteListing" else None
-            ids = [o.pk for o in mgr.only(*fields)
-                   if (hosts is None or _host(getattr(o, uf.name) if uf else "") in hosts)
-                   and is_junk(getattr(o, tf.name), getattr(o, uf.name) if uf else "")]
+
+            hosts = (
+                _site_hosts()
+                if M._meta.label != "jobsites.SiteListing"
+                else None
+            )
+
+            ids = [
+                o.pk
+                for o in mgr.only(*fields)
+                if (
+                    hosts is None
+                    or _host(
+                        getattr(o, uf.name) if uf else ""
+                    ) in hosts
+                )
+                and is_junk(
+                    getattr(o, tf.name),
+                    getattr(o, uf.name) if uf else "",
+                )
+            ]
+
             report["junk"] += len(ids)
+
             if ids and not dry:
                 for i in range(0, len(ids), 500):
-                    mgr.filter(pk__in=ids[i:i + 500]).delete()
-        # 2. deadline passed, or older than 28 days (pasted links: deadline only)
-        q = models.Q()
-        if df is not None:
-            q |= models.Q(**{df.name + "__lt": _cut(df, today)})
-        pf = None if owned else _field(M, POSTED_NAMES, (models.DateField, models.DateTimeField))
-        if pf is not None:
-            q |= models.Q(**{pf.name + "__lt": _cut(pf, oldest)})
-        if not q:
-            continue
-        act = _field(M, ACTIVE_NAMES, (models.BooleanField,))
-        for o in list(mgr.filter(q)):
-            if not owned and _referenced(o):
-                report["kept_in_pipelines"] += 1
-                if act is not None and getattr(o, act.name):
-                    report["expired_hidden"] += 1
-                    if not dry:
-                        mgr.filter(pk=o.pk).update(**{act.name: False})
+                    mgr.filter(
+                        pk__in=ids[i:i + 500]
+                    ).delete()
+
+        posted_field = _field(
+            M,
+            POSTED_NAMES,
+            (models.DateField, models.DateTimeField),
+        )
+
+        active_field = _field(
+            M,
+            ACTIVE_NAMES,
+            (models.BooleanField,),
+        )
+
+        pinned_field = _field(
+            M,
+            ["is_pinned", "pinned"],
+            (models.BooleanField,),
+        )
+
+        for job in mgr.all().iterator():
+            if pinned_field and getattr(
+                job, pinned_field.name, False
+            ):
                 continue
+
+            deadline = (
+                getattr(job, df.name)
+                if df is not None
+                else None
+            )
+
+            if isinstance(deadline, datetime):
+                deadline = timezone.localtime(
+                    deadline
+                ).date() if timezone.is_aware(
+                    deadline
+                ) else deadline.date()
+
+            if deadline is not None:
+                # An explicit deadline overrides the age rule.
+                expired = deadline < today
+            else:
+                posted = (
+                    getattr(job, posted_field.name)
+                    if posted_field is not None
+                    else None
+                )
+
+                if isinstance(posted, datetime):
+                    posted = timezone.localtime(
+                        posted
+                    ).date() if timezone.is_aware(
+                        posted
+                    ) else posted.date()
+
+                # Seven completed working days.
+                expired = (
+                    posted is not None
+                    and working_days(posted, today) > 7
+                )
+
+            if not expired:
+                continue
+
+            if not owned and _referenced(job):
+                report["kept_in_pipelines"] += 1
+
+                if active_field is not None:
+                    if getattr(job, active_field.name):
+                        report["expired_hidden"] += 1
+
+                        if not dry:
+                            mgr.filter(pk=job.pk).update(
+                                **{active_field.name: False}
+                            )
+
+                continue
+
             report["expired_deleted"] += 1
+
             if not dry:
-                o.delete()
+                job.delete()
+
     return report
+
 
 
 def _on_listing(sender, instance, created, **kw):
